@@ -1,0 +1,36 @@
+# Local Python environments and caches
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Generated benchmark and experiment output
+batch_sweep_results/
+batch_benchmark_results/
+benchmark_results/
+hft_research_results/
+higher_rate_results/
+*_results/
+worker_probe_new/
+freshness_new/
+*_new/
+
+# Generated single-run artifacts
+orderbook.csv
+orderbook.png
+*.log
+*.jsonl
+*.jsonl.gz
+*.parquet
+*.feather
+
+# Local data and editor/system files
+data/
+datasets/
+artifacts/
+.DS_Store

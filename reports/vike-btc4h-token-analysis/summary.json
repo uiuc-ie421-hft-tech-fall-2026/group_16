@@ -1,0 +1,521 @@
+{
+  "generated_utc": "2026-11-01T21:58:33.502195+00:00",
+  "inventory": [
+    {
+      "path": "/tmp/vike-btc4h-representative-token.parquet",
+      "bytes": 4060854,
+      "sha256": "f23fbe5230c401fb4c1948a700a6b82da7348871fc41022107e494663c8344b7",
+      "rows": 292671,
+      "row_groups": 5,
+      "producer": "parquet-cpp-arrow version 26.0.0",
+      "schema": "token_id: string not null\ncondition_id: string not null\nts: int64 not null\nlocal_ts: int64 not null\nseq: uint64 not null\nevent_type: string not null\nis_snapshot: uint8 not null\nside: string not null\nprice: decimal128(9, 4) not null\nsize: decimal128(18, 6) not null\nbest_bid: decimal128(9, 4) not null\nbest_ask: decimal128(9, 4) not null\nbids: string not null\nasks: string not null\ntick_size: decimal128(9, 4) not null\nstatus: string not null",
+      "metadata": {
+        "ARROW:schema": "/////3gDAAAQAAAAAAAKAAwABgAFAAgACgAAAAABBAAMAAAACAAIAAAABAAIAAAABAAAABAAAAAYAwAA1AIAAJwCAABkAgAAMAIAAAACAADMAQAAoAEAAGQBAAAwAQAA+AAAAMAAAACUAAAAaAAAADAAAAAEAAAAOP3//wAAAAUQAAAAGAAAAAQAAAAAAAAABgAAAHN0YXR1cwAAJP3//2D9//8AAAAHEAAAABwAAAAEAAAAAAAAAAkAAAB0aWNrX3NpemUAAADo/v//CQAAAAQAAACU/f//AAAABRAAAAAYAAAABAAAAAAAAAAEAAAAYXNrcwAAAACA/f//vP3//wAAAAUQAAAAGAAAAAQAAAAAAAAABAAAAGJpZHMAAAAAqP3//+T9//8AAAAHEAAAABwAAAAEAAAAAAAAAAgAAABiZXN0X2FzawAAAABs////CQAAAAQAAAAY/v//AAAABxAAAAAcAAAABAAAAAAAAAAIAAAAYmVzdF9iaWQAAAAAoP///wkAAAAEAAAATP7//wAAAAcQAAAAGAAAAAQAAAAAAAAABAAAAHNpemUAAAAA0P///xIAAAAGAAAAfP7//wAAAAcQAAAAIAAAAAQAAAAAAAAABQAAAHByaWNlAAAACAAMAAQACAAIAAAACQAAAAQAAAC0/v//AAAABRAAAAAYAAAABAAAAAAAAAAEAAAAc2lkZQAAAACg/v//3P7//wAAAAIQAAAAHAAAAAQAAAAAAAAACwAAAGlzX3NuYXBzaG90AKr///8IAAAADP///wAAAAUQAAAAHAAAAAQAAAAAAAAACgAAAGV2ZW50X3R5cGUAAPz+//84////AAAAAhAAAAAcAAAABAAAAAAAAAADAAAAc2VxAAAABgAIAAQABgAAAEAAAABo////AAAAAhAAAAAcAAAABAAAAAAAAAAIAAAAbG9jYWxfdHMAAAAA1P///wAAAAFAAAAAnP///wAAAAIQAAAAHAAAAAQAAAAAAAAAAgAAAHRzAAAIAAwACAAHAAgAAAAAAAABQAAAAND///8AAAAFEAAAACAAAAAEAAAAAAAAAAwAAABjb25kaXRpb25faWQAAAAAxP///xAAFAAIAAAABwAMAAAAEAAQAAAAAAAABRAAAAAgAAAABAAAAAAAAAAIAAAAdG9rZW5faWQAAAAABAAEAAQAAAA="
+      },
+      "compression": {
+        "token_id": [
+          "ZSTD"
+        ],
+        "condition_id": [
+          "ZSTD"
+        ],
+        "ts": [
+          "ZSTD"
+        ],
+        "local_ts": [
+          "ZSTD"
+        ],
+        "seq": [
+          "ZSTD"
+        ],
+        "event_type": [
+          "ZSTD"
+        ],
+        "is_snapshot": [
+          "ZSTD"
+        ],
+        "side": [
+          "ZSTD"
+        ],
+        "price": [
+          "ZSTD"
+        ],
+        "size": [
+          "ZSTD"
+        ],
+        "best_bid": [
+          "ZSTD"
+        ],
+        "best_ask": [
+          "ZSTD"
+        ],
+        "bids": [
+          "ZSTD"
+        ],
+        "asks": [
+          "ZSTD"
+        ],
+        "tick_size": [
+          "ZSTD"
+        ],
+        "status": [
+          "ZSTD"
+        ]
+      },
+      "groups": [
+        {
+          "index": 0,
+          "rows": 102935,
+          "uncompressed_bytes": 3807771
+        },
+        {
+          "index": 1,
+          "rows": 1665,
+          "uncompressed_bytes": 68875
+        },
+        {
+          "index": 2,
+          "rows": 65409,
+          "uncompressed_bytes": 2445152
+        },
+        {
+          "index": 3,
+          "rows": 86940,
+          "uncompressed_bytes": 3313230
+        },
+        {
+          "index": 4,
+          "rows": 35722,
+          "uncompressed_bytes": 1332736
+        }
+      ]
+    }
+  ],
+  "total_rows": 292671,
+  "condition_ids": {
+    "0xad9b2aa25dc0d80f04ebbd4acd6e0fd461b24f5af37bbbbcbcf58f9b05423df8": 292671
+  },
+  "market_count": 1,
+  "token_count": 1,
+  "tokens": {
+    "24684411317951430037175784052752595734420308453798507230114963184933378558683": {
+      "rows": 292671,
+      "event_counts": {
+        "price_change": 291198,
+        "book": 956,
+        "trade": 177,
+        "status": 340
+      },
+      "start_ts": 1793462492474,
+      "end_ts": 1793491199987,
+      "start_utc": "2026-10-31T16:01:32.474000+00:00",
+      "end_utc": "2026-10-31T23:59:59.987000+00:00",
+      "duration_seconds": 28707.513,
+      "rows_per_second": 10.194927021368937,
+      "price_changes_per_second": 10.14361641149479,
+      "source_timestamp_groups": 265409,
+      "source_timestamp_groups_per_second": 9.24528014669888,
+      "capture_batches": 236203,
+      "capture_batches_per_second": 8.227915807266204,
+      "snapshots_per_second": 0.03330138699231801,
+      "trades_per_second": 0.006165633365732517,
+      "interarrival_ms": {
+        "flattened_rows": {
+          "count": 292670,
+          "min": 0.0,
+          "median": 5.0,
+          "mean": 98.08833498479517,
+          "p90": 40.0,
+          "p95": 147.0,
+          "p99": 1354.0,
+          "max": 283041.0
+        },
+        "source_timestamp_groups": {
+          "count": 265408,
+          "min": 1.0,
+          "median": 5.0,
+          "mean": 108.16370644441766,
+          "p90": 46.0,
+          "p95": 188.0,
+          "p99": 1467.929999999993,
+          "max": 283041.0
+        },
+        "capture_batches": {
+          "count": 236202,
+          "min": 1.0,
+          "median": 6.0,
+          "mean": 121.48671899475872,
+          "p90": 57.0,
+          "p95": 237.0,
+          "p99": 1593.9899999999907,
+          "max": 283004.0
+        },
+        "snapshots": {
+          "count": 955,
+          "min": 0.0,
+          "median": 8742.0,
+          "mean": 30034.48376963351,
+          "p90": 74744.20000000001,
+          "p95": 131946.09999999998,
+          "p99": 342886.62000000005,
+          "max": 503001.0
+        },
+        "trades": {
+          "count": 176,
+          "min": 16.0,
+          "median": 9223.5,
+          "mean": 81860.98295454546,
+          "p90": 227799.0,
+          "p95": 320286.0,
+          "p99": 734871.0,
+          "max": 2547637.0
+        }
+      },
+      "bucket_100ms_rows": {
+        "count": 42483,
+        "min": 1.0,
+        "median": 4.0,
+        "mean": 6.88913212343761,
+        "p90": 17.0,
+        "p95": 22.0,
+        "p99": 33.0,
+        "max": 97.0
+      },
+      "bucket_1s_rows": {
+        "count": 11380,
+        "min": 1.0,
+        "median": 6.0,
+        "mean": 25.718014059753955,
+        "p90": 88.0,
+        "p95": 129.0,
+        "p99": 203.20999999999913,
+        "max": 341.0
+      },
+      "peak_rows_per_100ms": 97,
+      "peak_rows_per_second": 341,
+      "source_group_size": {
+        "count": 265409,
+        "min": 1.0,
+        "median": 1.0,
+        "mean": 1.1027169387624383,
+        "p90": 1.0,
+        "p95": 2.0,
+        "p99": 3.0,
+        "max": 97.0
+      },
+      "capture_batch_size": {
+        "count": 236203,
+        "min": 1.0,
+        "median": 1.0,
+        "mean": 1.2390655495484817,
+        "p90": 2.0,
+        "p95": 2.0,
+        "p99": 4.0,
+        "max": 34.0
+      },
+      "capture_latency_ms": {
+        "count": 292671,
+        "min": 0.0,
+        "median": 12.0,
+        "mean": 28.13656973188324,
+        "p90": 25.0,
+        "p95": 41.0,
+        "p99": 160.0,
+        "max": 203892.0
+      },
+      "negative_capture_latency_rows": 0,
+      "gaps": {
+        "count": 170,
+        "duration_ms": {
+          "count": 170,
+          "min": 695.0,
+          "median": 735.0,
+          "mean": 772.1588235294117,
+          "p90": 802.3,
+          "p95": 839.65,
+          "p99": 1449.7300000000012,
+          "max": 2800.0
+        },
+        "total_ms": 131267,
+        "markers": {
+          "gap_start": 170,
+          "live_resume": 170
+        },
+        "open_at_end": false,
+        "open_duration_to_file_end_ms": null
+      },
+      "longest_snapshot_interval_ms": 503001,
+      "ordering_inversions": {
+        "local_ts": 247,
+        "seq": 10,
+        "ts": 1
+      },
+      "sequence": {
+        "min": 1,
+        "max": 292154,
+        "unique": 292154,
+        "missing": 0,
+        "duplicate_rows": 0,
+        "conflicting_rows": 0
+      },
+      "snapshot_validation": {
+        "snapshots": 956,
+        "bids_ascending": 524,
+        "bids_descending": 432,
+        "asks_ascending": 432,
+        "asks_descending": 525,
+        "raw_off_tick_levels": 1928,
+        "normalized_off_tick_levels": 0,
+        "float_artifact_levels_normalized": 1928,
+        "crossed": 0,
+        "locked": 0
+      },
+      "snapshot_reconstruction": {
+        "trusted_compared": 803,
+        "trusted_exact": 801,
+        "uncertain_compared": 152,
+        "uncertain_exact": 88,
+        "trusted_exact_fraction": 0.9975093399750934,
+        "differing_levels": {
+          "count": 955,
+          "min": 0.0,
+          "median": 0.0,
+          "mean": 0.53717277486911,
+          "p90": 0.0,
+          "p95": 2.0,
+          "p99": 16.460000000000036,
+          "max": 33.0
+        }
+      },
+      "update_actions": {
+        "addition": 21396,
+        "deletion": 21412,
+        "zero_noop": 119,
+        "modification": 248093,
+        "snapshot": 956,
+        "noop": 178
+      },
+      "ticks": {
+        "0.0100": 292154,
+        "0.0000": 517
+      },
+      "best_bid_values": {
+        "0.0000": 292671
+      },
+      "best_ask_values": {
+        "0.0000": 292671
+      },
+      "trade": {
+        "sides": {
+          "buy": 164,
+          "sell": 13
+        },
+        "size": {
+          "count": 177,
+          "min": 2.197531,
+          "median": 20.0,
+          "mean": 50.51364915254237,
+          "p90": 82.93600000000005,
+          "p95": 215.4939999999998,
+          "p99": 490.7260000000031,
+          "max": 1283.594595
+        },
+        "notional": {
+          "count": 177,
+          "min": 0.5796,
+          "median": 9.0,
+          "mean": 19.780581522542374,
+          "p90": 29.964000000000002,
+          "p95": 52.09158099199991,
+          "p99": 170.95800010640122,
+          "max": 397.91432445
+        },
+        "location_vs_book": {
+          "inside_spread": 81,
+          "at_or_below_bid": 23,
+          "at_or_above_ask": 73
+        },
+        "sequence_zero": 177
+      },
+      "microstructure": {
+        "spread": {
+          "count": 11167,
+          "min": 0.01,
+          "median": 0.02,
+          "mean": 0.0186800394018089,
+          "p90": 0.03,
+          "p95": 0.04,
+          "p99": 0.06,
+          "max": 0.52
+        },
+        "midpoint": {
+          "count": 11167,
+          "min": 0.04,
+          "median": 0.5,
+          "mean": 0.4855180442374855,
+          "p90": 0.735,
+          "p95": 0.78,
+          "p99": 0.84,
+          "max": 0.9
+        },
+        "imbalance": {
+          "count": 11207,
+          "min": -0.9909361315547855,
+          "median": -0.011091588100345516,
+          "mean": -0.027275388795615498,
+          "p90": 0.24167449424283663,
+          "p95": 0.6005726812592032,
+          "p99": 0.7429642698227215,
+          "max": 1.0
+        },
+        "crossed_seconds": 0,
+        "locked_seconds": 0,
+        "empty_or_one_sided_seconds": 40,
+        "uncertain_seconds": 1137,
+        "depth_1_bid": {
+          "count": 11207,
+          "min": 2.0,
+          "median": 30.0,
+          "mean": 197.40861782814312,
+          "p90": 620.0,
+          "p95": 645.0,
+          "p99": 805.0,
+          "max": 1300.61
+        },
+        "depth_1_ask": {
+          "count": 11207,
+          "min": 0.0,
+          "median": 20.0,
+          "mean": 164.76171053805658,
+          "p90": 614.0,
+          "p95": 677.7999999999956,
+          "p99": 1205.0,
+          "max": 6000.0
+        },
+        "depth_5_bid": {
+          "count": 11207,
+          "min": 28.0,
+          "median": 1302.0,
+          "mean": 1412.8836459355762,
+          "p90": 2380.6,
+          "p95": 2521.59,
+          "p99": 3124.92,
+          "max": 192905.0
+        },
+        "depth_5_ask": {
+          "count": 11207,
+          "min": 0.0,
+          "median": 1340.0,
+          "mean": 1956.8327125903454,
+          "p90": 4866.0,
+          "p95": 5008.0,
+          "p99": 5190.9328000000005,
+          "max": 25537.12
+        },
+        "depth_10_bid": {
+          "count": 11207,
+          "min": 53.0,
+          "median": 2895.59,
+          "mean": 5290.083513875256,
+          "p90": 5122.284,
+          "p95": 5414.585999999991,
+          "p99": 43203.0,
+          "max": 193241.98
+        },
+        "depth_10_ask": {
+          "count": 11207,
+          "min": 0.0,
+          "median": 4467.34,
+          "mean": 4038.9061773891317,
+          "p90": 5991.99,
+          "p95": 6165.099999999997,
+          "p99": 6421.99,
+          "max": 26924.99
+        },
+        "depth_all_bid": {
+          "count": 11207,
+          "min": 131.0,
+          "median": 30840.6,
+          "mean": 38423.5013152494,
+          "p90": 34047.106,
+          "p95": 193195.0,
+          "p99": 196809.29,
+          "max": 214238.88
+        },
+        "depth_all_ask": {
+          "count": 11207,
+          "min": 0.0,
+          "median": 29783.97,
+          "mean": 38915.7618015526,
+          "p90": 33392.33,
+          "p95": 193477.0,
+          "p99": 197082.29,
+          "max": 217827.12
+        }
+      },
+      "ordering_comparison": {
+        "file": {
+          "compared_snapshots": 955,
+          "exact_snapshots": 889,
+          "exact_fraction": 0.930890052356021,
+          "differing_levels": 513
+        },
+        "seq": {
+          "compared_snapshots": 955,
+          "exact_snapshots": 888,
+          "exact_fraction": 0.9298429319371728,
+          "differing_levels": 495
+        },
+        "ts": {
+          "compared_snapshots": 955,
+          "exact_snapshots": 890,
+          "exact_fraction": 0.9319371727748691,
+          "differing_levels": 483
+        },
+        "local_ts": {
+          "compared_snapshots": 955,
+          "exact_snapshots": 888,
+          "exact_fraction": 0.9298429319371728,
+          "differing_levels": 495
+        },
+        "seq_delta": {
+          "compared_snapshots": 955,
+          "exact_snapshots": 9,
+          "exact_fraction": 0.009424083769633508,
+          "differing_levels": 21864
+        }
+      },
+      "recommended_order": "ts"
+    }
+  },
+  "duplicate_event_rows": 0,
+  "file_time_ranges": [
+    [
+      "/tmp/vike-btc4h-representative-token.parquet",
+      1793462492474,
+      1793491199987
+    ]
+  ],
+  "file_overlaps": [],
+  "cross_token": {
+    "applicable": false,
+    "reason": "requires exactly two token books"
+  },
+  "semantics": {
+    "snapshot_rows_replace_both_sides": true,
+    "price_change_size": "absolute",
+    "zero_size": "delete level",
+    "seq_scope": "per-token state stream; trades and status markers use seq=0",
+    "recommended_reconstruction_order": "preserve file order; it ties source-timestamp order and slightly outperforms sequence sorting against later snapshots",
+    "ts": "source Unix milliseconds",
+    "local_ts": "capture Unix milliseconds",
+    "original_message_count_recoverable": false,
+    "outcome_labels": null
+  },
+  "versions": {
+    "python": "3.12.14",
+    "pyarrow": "26.0.0",
+    "numpy": "2.5.4",
+    "matplotlib": "3.11.2"
+  }
+}

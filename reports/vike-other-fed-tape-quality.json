@@ -1,0 +1,49 @@
+{
+  "condition_id": "0xa3b36b2d6104d34af4e6c6215fc818e43352e78a748fbfb0b85e3a35f71dec9a",
+  "event": "Fed Decision in September?",
+  "event_id": "481717",
+  "events": {
+    "book": 16,
+    "price_change": 851,
+    "status": 4,
+    "trade": 14
+  },
+  "from_ms": 1789095600000,
+  "latency_ms": {
+    "max": 4529,
+    "median": 15.0,
+    "min": 0,
+    "p95": 35.0,
+    "p99": 156.0399999999994
+  },
+  "market": "Will there be no change in Fed interest rates after the September 2026 meeting?",
+  "pages": 1,
+  "reconstruction": {
+    "all_compared": 15,
+    "trusted_compared": 14,
+    "trusted_exact": 14,
+    "uncertain_compared": 1,
+    "uncertain_exact": 1
+  },
+  "rows": 885,
+  "sequence": {
+    "max": 1065239,
+    "min": 1064373,
+    "missing_within_range": 0,
+    "rows": 867,
+    "unique": 867
+  },
+  "snapshot_interval_ms": {
+    "max": 121113,
+    "median": 27370.0
+  },
+  "snapshots": 16,
+  "statuses": {
+    "gap_start": 2,
+    "live_resume": 2
+  },
+  "stored_best_ask_nonzero": 0,
+  "stored_best_bid_nonzero": 0,
+  "to_ms": 1789096200000,
+  "token_id": "5615282760875985231868508008056959876238536896643315063916840237042205273721"
+}

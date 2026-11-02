@@ -31,6 +31,8 @@ orderbook.png
 
 # Local data and editor/system files
 data/
+# Explicitly keep the local order-book capture out of Git.
+data/local/book_events.parquet
 datasets/
 artifacts/
 .DS_Store

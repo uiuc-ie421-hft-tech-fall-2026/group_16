@@ -1,0 +1,228 @@
+{
+  "as_of_probe_ms": 1793466092474,
+  "calls": {
+    "polymarket_archive": {
+      "datasets": [
+        {
+          "asset": "btc",
+          "bytes": 49410267,
+          "date": "2026-10-31",
+          "layout": "family",
+          "rows": 3705738,
+          "stream": "book_events",
+          "tenor": "4h",
+          "url": "https://data.vike.io/archive/venue=polymarket/asset=btc/tenor=4h/date=2026-10-31/book_events.parquet",
+          "venue": "polymarket"
+        }
+      ],
+      "limit": 10,
+      "offset": 0,
+      "total": 1
+    },
+    "polymarket_market_stats": [
+      {
+        "first_ms": 1793462492474,
+        "last_ms": 1793491213967,
+        "snapshots": 956,
+        "total_events": 292691,
+        "trade_volume": 8940.9159,
+        "trades": 177
+      }
+    ],
+    "polymarket_orderbook": [
+      {
+        "as_of_ts": 1793465940043,
+        "level": 1,
+        "price": 0.52,
+        "side": "ask",
+        "size": 18.0
+      },
+      {
+        "as_of_ts": 1793465940043,
+        "level": 2,
+        "price": 0.53,
+        "side": "ask",
+        "size": 35.0
+      },
+      {
+        "as_of_ts": 1793465940043,
+        "level": 3,
+        "price": 0.54,
+        "side": "ask",
+        "size": 20.0
+      },
+      {
+        "as_of_ts": 1793465940043,
+        "level": 4,
+        "price": 0.55,
+        "side": "ask",
+        "size": 20.0
+      },
+      {
+        "as_of_ts": 1793465940043,
+        "level": 5,
+        "price": 0.56,
+        "side": "ask",
+        "size": 5.0
+      },
+      {
+        "as_of_ts": 1793465940043,
+        "level": 6,
+        "price": 0.6,
+        "side": "ask",
+        "size": 200.0
+      },
+      {
+        "as_of_ts": 1793465940043,
+        "level": 7,
+        "price": 0.7,
+        "side": "ask",
+        "size": 400.0
+      },
+      {
+        "as_of_ts": 1793465940043,
+        "level": 8,
+        "price": 0.74,
+        "side": "ask",
+        "size": 5.0
+      },
+      {
+        "as_of_ts": 1793465940043,
+        "level": 9,
+        "price": 0.95,
+        "side": "ask",
+        "size": 24.0
+      },
+      {
+        "as_of_ts": 1793465940043,
+        "level": 10,
+        "price": 0.96,
+        "side": "ask",
+        "size": 30.0
+      },
+      {
+        "as_of_ts": 1793465940043,
+        "level": 11,
+        "price": 0.97,
+        "side": "ask",
+        "size": 17540.0
+      },
+      {
+        "as_of_ts": 1793465940043,
+        "level": 12,
+        "price": 0.98,
+        "side": "ask",
+        "size": 25060.0
+      },
+      {
+        "as_of_ts": 1793465940043,
+        "level": 13,
+        "price": 0.99,
+        "side": "ask",
+        "size": 150120.0
+      },
+      {
+        "as_of_ts": 1793465940043,
+        "level": 1,
+        "price": 0.48,
+        "side": "bid",
+        "size": 18.0
+      },
+      {
+        "as_of_ts": 1793465940043,
+        "level": 2,
+        "price": 0.47,
+        "side": "bid",
+        "size": 35.0
+      },
+      {
+        "as_of_ts": 1793465940043,
+        "level": 3,
+        "price": 0.46,
+        "side": "bid",
+        "size": 20.0
+      },
+      {
+        "as_of_ts": 1793465940043,
+        "level": 4,
+        "price": 0.45,
+        "side": "bid",
+        "size": 20.0
+      },
+      {
+        "as_of_ts": 1793465940043,
+        "level": 5,
+        "price": 0.44,
+        "side": "bid",
+        "size": 5.0
+      },
+      {
+        "as_of_ts": 1793465940043,
+        "level": 6,
+        "price": 0.4,
+        "side": "bid",
+        "size": 200.0
+      },
+      {
+        "as_of_ts": 1793465940043,
+        "level": 7,
+        "price": 0.3,
+        "side": "bid",
+        "size": 400.0
+      },
+      {
+        "as_of_ts": 1793465940043,
+        "level": 8,
+        "price": 0.26,
+        "side": "bid",
+        "size": 5.0
+      },
+      {
+        "as_of_ts": 1793465940043,
+        "level": 9,
+        "price": 0.03,
+        "side": "bid",
+        "size": 17500.0
+      },
+      {
+        "as_of_ts": 1793465940043,
+        "level": 10,
+        "price": 0.02,
+        "side": "bid",
+        "size": 25000.0
+      },
+      {
+        "as_of_ts": 1793465940043,
+        "level": 11,
+        "price": 0.01,
+        "side": "bid",
+        "size": 150000.0
+      }
+    ],
+    "polymarket_tape": {
+      "events": [
+        {
+          "asks": "[[0.99,150120.0],[0.98,25060.0],[0.97,17540.0],[0.96,30.0],[0.95,24.0],[0.74,5.0],[0.7,400.0],[0.6,200.0],[0.56,5.0],[0.55,20.0],[0.54,20.0],[0.53,43.0],[0.52,10.0]]",
+          "best_ask": 0.0,
+          "best_bid": 0.0,
+          "bids": "[[0.01,150000.0],[0.02,25000.0],[0.03,17500.0],[0.26,5.0],[0.3,400.0],[0.4,200.0],[0.44,5.0],[0.45,20.0],[0.46,20.0],[0.47,35.0],[0.48,18.0]]",
+          "event_type": "book",
+          "is_snapshot": 1,
+          "local_ts": 1793466142712,
+          "price": 0.0,
+          "seq": 213,
+          "side": "none",
+          "size": 0.0,
+          "status": "",
+          "token_id": "24684411317951430037175784052752595734420308453798507230114963184933378558683",
+          "ts": 1793466128097
+        }
+      ],
+      "has_more": false,
+      "next_cursor": null
+    }
+  },
+  "condition_id": "0xad9b2aa25dc0d80f04ebbd4acd6e0fd461b24f5af37bbbbcbcf58f9b05423df8",
+  "question": "Bitcoin Up or Down - October 31, 4:00PM-8:00PM ET",
+  "token_id": "24684411317951430037175784052752595734420308453798507230114963184933378558683"
+}

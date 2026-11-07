@@ -1,0 +1,56 @@
+{
+  "experiment_time": {
+    "client_date_america_chicago": "2026-11-01",
+    "utc_date": "2026-11-02"
+  },
+  "polymarket_live_probe": {
+    "duration_seconds": 20,
+    "outcome_books": 10,
+    "underlying_binary_markets": 5,
+    "target_rest_batches_per_second": 20,
+    "issued_rest_batches": 400,
+    "completed_rest_batches_per_second_including_drain": 19.890188279419732,
+    "rest_book_samples": 4000,
+    "rest_http_ms": {
+      "min": 151.55311,
+      "p50": 160.0826615,
+      "p95": 182.87210985,
+      "p99": 328.40129219999994,
+      "max": 392.499677
+    },
+    "websocket_frames": 142,
+    "websocket_events": {
+      "book": 10,
+      "price_change": 141
+    },
+    "reconstructed_token_states": 292,
+    "websocket_price_change_source_to_receive_ms": {
+      "count": 141,
+      "min": 67.093017578125,
+      "p50": 68.51611328125,
+      "p95": 86.47314453125,
+      "p99": 110.39819335937496,
+      "max": 168.137939453125,
+      "negative": 0
+    },
+    "rest_state_classifications": {
+      "matches_latest_websocket_at_request_start": 3628,
+      "matches_websocket_state_during_request": 364,
+      "rest_state_also_seen_later_on_websocket": 8
+    },
+    "rest_samples_matching_some_reconstructed_websocket_state": 4000,
+    "same_hash_samples": 4000,
+    "same_hash_content_mismatches": 0,
+    "errors": null
+  },
+  "vike_manifest_refresh": {
+    "generated_at": "2026-11-02T00:46:25Z",
+    "first_date": "2026-07-25",
+    "last_date": "2026-11-01",
+    "daily_partitions": 100,
+    "missing_calendar_dates": 0,
+    "other_other_first_date": "2026-07-26",
+    "other_other_last_date": "2026-11-01",
+    "other_other_partitions": 99
+  }
+}

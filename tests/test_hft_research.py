@@ -15,6 +15,23 @@ def snapshot():
 
 
 class StreamTests(unittest.TestCase):
+    def test_source_to_receive_latency_excludes_snapshots_and_records_clock_inversions(self):
+        frames = [
+            {"received_at_utc": "2026-11-02T00:00:01+00:00", "payload": snapshot()},
+            {"received_at_utc": "2026-11-02T00:00:01.100000+00:00", "payload": {
+                "event_type": "price_change", "timestamp": "1793577601050",
+                "price_changes": [],
+            }},
+            {"received_at_utc": "2026-11-02T00:00:01.200000+00:00", "payload": {
+                "event_type": "price_change", "timestamp": "1793577601210",
+                "price_changes": [],
+            }},
+        ]
+        result = research.source_to_receive_latency(frames)
+        self.assertEqual(result["count"], 2)
+        self.assertAlmostEqual(result["p50"], 20)
+        self.assertEqual(result["negative"], 1)
+
     def test_microprice_and_imbalance_are_size_weighted(self):
         result = research.features(research.sides_from_raw(snapshot()))
         self.assertAlmostEqual(result["midpoint"], .5)

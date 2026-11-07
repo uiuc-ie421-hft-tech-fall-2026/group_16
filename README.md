@@ -32,6 +32,17 @@ The result paths referenced below describe the current local workspace. They
 are generated outputs and are intentionally not part of a fresh clone; rerun
 the commands to recreate them.
 
+The repository also contains committed research reports and compact derived
+measurements:
+
+- [Live Polymarket and Vike integration](reports/live-feed-vike-integration.md)
+- [Shi–Zhai combinatorial-arbitrage replication](reports/shi-zhai-combinatorial-arbitrage-replication.md)
+- [Independent transaction-cost cross-validation prompt](reports/transaction-cost-cross-validation-prompt.md)
+- [Vike `other/other` graph-market research](reports/vike-other-market-research.md)
+- [Dynamic relation-graph discovery](reports/dynamic-relation-graph-discovery.md)
+- [Vike archive live experiment](reports/vike-live-data-experiment.md)
+- [Historical order-book data sources](reports/historical-orderbook-data-research.md)
+
 The book-count versus refresh-rate experiment is in
 [batch_sweep_results/report.md](batch_sweep_results/report.md), with the
 [main Hz/latency chart](batch_sweep_results/book_vs_hz.png),

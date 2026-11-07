@@ -117,6 +117,42 @@ def features(sides):
             "microprice": float((ask * bid_size + bid * ask_size) / total), "crossed": bid > ask}
 
 
+def distribution(values):
+    values = list(values)
+    if not values:
+        return {"count": 0, "min": None, "p50": None, "p95": None, "p99": None, "max": None}
+    return {
+        "count": len(values),
+        "min": min(values),
+        "p50": bench.percentile(values, .5),
+        "p95": bench.percentile(values, .95),
+        "p99": bench.percentile(values, .99),
+        "max": max(values),
+    }
+
+
+def source_to_receive_latency(frames, event_type="price_change"):
+    """Measure server timestamp to local UTC receipt; requires synchronized clocks."""
+    values = []
+    for frame in frames:
+        received = frame.get("received_at_utc")
+        if not received:
+            continue
+        received_ms = datetime.fromisoformat(received).timestamp() * 1000
+        payload = frame.get("payload")
+        events = payload if isinstance(payload, list) else [payload]
+        for event in events:
+            if not isinstance(event, dict) or event.get("event_type") != event_type:
+                continue
+            try:
+                values.append(received_ms - float(event["timestamp"]))
+            except (KeyError, TypeError, ValueError):
+                continue
+    result = distribution(values)
+    result["negative"] = sum(value < 0 for value in values)
+    return result
+
+
 def sides_from_raw(raw):
     return {side: {level.price: level.size for level in bench.app.parse_levels(raw[side])}
             for side in ("bids", "asks")}
@@ -215,6 +251,9 @@ def analyze_freshness(output, rest, frames, assets, error):
                           "classifications": dict(Counter(row["classification"] for row in samples))})
     summary = {"REST_batches": len(rest), "REST_book_samples": len(rows), "WS_frames": len(frames),
                "WS_event_counts": dict(events), "WS_reconstructed_states": len(states),
+               "REST_http_ms": distribution(
+                   (sample["received_ns"] - sample["sent_ns"]) / 1e6 for sample in rest),
+               "WS_price_change_source_to_receive_ms": source_to_receive_latency(frames),
                "classifications": dict(Counter(row["classification"] for row in rows)),
                "matching_content_samples": sum(row["matches_any_WS_content"] for row in rows),
                "same_hash_samples": sum(row["same_hash_seen_on_WS"] for row in rows),
@@ -224,6 +263,7 @@ def analyze_freshness(output, rest, frames, assets, error):
     write_csv(output / "WS_states.csv", states)
     (output / "summary.json").write_text(json.dumps(summary, indent=2))
     print(json.dumps({key: value for key, value in summary.items() if key != "per_asset"}), flush=True)
+    return summary
 
 
 async def freshness(output, manifest, seconds, count, rate=5):

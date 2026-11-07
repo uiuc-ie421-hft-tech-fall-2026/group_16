@@ -7,6 +7,7 @@ TOOLS = Path(__file__).parents[1] / "tools"
 sys.path.insert(0, str(TOOLS))
 
 import combinatorial_arbitrage as arb  # noqa: E402
+import audit_relation_discovery as discovery  # noqa: E402
 import replicate_shi_zhai as replication  # noqa: E402
 
 
@@ -67,6 +68,24 @@ class QuoteOptimizationTests(unittest.TestCase):
         net = {key: arb.Quote(value, value, fee_rate=.05)
                for key, value in zip(system.contracts, (.34, .34, .34))}
         self.assertEqual(arb.optimize_best_quotes(system, net).guaranteed_profit, 0)
+
+    def test_fed_fee_and_maximum_rebate_sensitivities(self):
+        system = arb.RelationSystem(("no_change", "down_25", "up_25", "up_50", "down_50"))
+        system.exact_one(system.contracts)
+        bids = (.38, .004, .62, .008, .001)
+        positions = {contract: -1 for contract in system.contracts}
+        ordinary = {contract: arb.Quote(bid, bid, fee_rate=.05)
+                    for contract, bid in zip(system.contracts, bids)}
+        maximum_rebate = {contract: arb.Quote(bid, bid, fee_rate=.025)
+                           for contract, bid in zip(system.contracts, bids)}
+        self.assertAlmostEqual(
+            arb.evaluate_portfolio(system, positions, ordinary).guaranteed_profit,
+            -.01120595,
+        )
+        self.assertAlmostEqual(
+            arb.evaluate_portfolio(system, positions, maximum_rebate).guaranteed_profit,
+            .000897025,
+        )
 
     def test_mutual_exclusion_does_not_assume_exhaustiveness(self):
         system = arb.RelationSystem(("a", "b"))
@@ -142,6 +161,38 @@ class ReplicationGraphTests(unittest.TestCase):
         }, books, {asset})
         self.assertEqual(books[asset]["bids"], {replication.Decimal(".4"): replication.Decimal("3")})
         self.assertEqual(books[asset]["asks"], {})
+
+
+class DiscoveryAuditTests(unittest.TestCase):
+    def test_only_complete_standard_negative_risk_groups_are_certified(self):
+        market = {
+            "conditionId": "condition-a", "questionID": "question-a",
+            "outcomes": '["Yes", "No"]', "negRisk": True,
+            "negRiskMarketID": "group", "negRiskOther": False,
+        }
+        event = {
+            "id": "event", "title": "Complete group", "negRisk": True,
+            "negRiskAugmented": False, "negRiskMarketID": "group",
+            "markets": [market, {**market, "conditionId": "condition-b",
+                                  "questionID": "question-b"}],
+        }
+        self.assertEqual(discovery.audit_catalog([event])["certified_group_count"], 1)
+        augmented = {**event, "negRiskAugmented": True}
+        accepted, reasons = discovery.certify_standard_neg_risk(augmented)
+        self.assertFalse(accepted)
+        self.assertIn("augmented negative-risk membership can change", reasons)
+
+    def test_vike_replay_readiness_requires_every_book_and_common_overlap(self):
+        base = {
+            "event_id": "1", "title": "Group", "neg_risk": True,
+            "neg_risk_augmented": False, "event_market_count": 3,
+            "recorded_market_count": 3, "recorded_token_count": 6,
+            "common_overlap_ms": 100,
+        }
+        result = discovery.audit_vike_probes([base, {**base, "event_id": "2",
+                                                      "recorded_token_count": 5}])
+        self.assertEqual(result["standard_negative_risk_group_count"], 2)
+        self.assertEqual(result["replay_ready_exact_one_group_count"], 1)
 
 
 if __name__ == "__main__":

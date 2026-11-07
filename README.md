@@ -37,6 +37,7 @@ measurements:
 
 - [Live Polymarket and Vike integration](reports/live-feed-vike-integration.md)
 - [Shi–Zhai combinatorial-arbitrage replication](reports/shi-zhai-combinatorial-arbitrage-replication.md)
+- [Independent transaction-cost cross-validation prompt](reports/transaction-cost-cross-validation-prompt.md)
 - [Vike `other/other` graph-market research](reports/vike-other-market-research.md)
 - [Vike archive live experiment](reports/vike-live-data-experiment.md)
 - [Historical order-book data sources](reports/historical-orderbook-data-research.md)

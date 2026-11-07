@@ -25,6 +25,7 @@ from combinatorial_arbitrage import (
 FED_EVENT_ID = "481717"
 POLITICS_FEE_RATE = 0.04
 ECONOMICS_FEE_RATE = 0.05
+MAXIMUM_TAKER_REBATE = 0.50
 LIVE_GRAPH = {
     "dem_house": {
         "condition_id": "0xd5d9fc47718bd553592d126b1fa5e87183d27f3936975b0c04cc0f2dec1f1bb4",
@@ -51,7 +52,10 @@ def _vike_depth_experiment(path: Path, system: RelationSystem,
                          f"unknown={sorted(unknown)}, missing={sorted(missing)}")
     as_of_values = []
     level_counts = {}
-    books_by_fee: dict[float, dict[str, DepthBook]] = {0: {}, ECONOMICS_FEE_RATE: {}}
+    maximum_rebate_rate = ECONOMICS_FEE_RATE * (1 - MAXIMUM_TAKER_REBATE)
+    books_by_fee: dict[float, dict[str, DepthBook]] = {
+        0: {}, ECONOMICS_FEE_RATE: {}, maximum_rebate_rate: {},
+    }
     for contract, book in payload["books"].items():
         rows = book["rows"]
         if not rows:
@@ -74,8 +78,11 @@ def _vike_depth_experiment(path: Path, system: RelationSystem,
         "snapshot_skew_ms": max(as_of_values) - min(as_of_values),
         "level_counts": level_counts,
         "gross": optimize_depth(system, books_by_fee[0], directions=directions).to_dict(),
-        "with_current_fees": optimize_depth(
+        "with_documented_5pct_taker_fees": optimize_depth(
             system, books_by_fee[ECONOMICS_FEE_RATE], directions=directions
+        ).to_dict(),
+        "with_maximum_taker_rebate": optimize_depth(
+            system, books_by_fee[maximum_rebate_rate], directions=directions
         ).to_dict(),
     }
 
@@ -114,6 +121,16 @@ def fed_experiment(event_path: Path, candidate_path: Path,
     directions = {contract: (1 if position > 0 else -1 if position < 0 else 0)
                   for contract, position in gross.positions.items()}
     unit_with_fees = evaluate_portfolio(system, gross.positions, fee_quotes)
+    maximum_rebate_quotes = {
+        contract: Quote(quote.bid, quote.ask, quote.bid_size, quote.ask_size,
+                        ECONOMICS_FEE_RATE * (1 - MAXIMUM_TAKER_REBATE))
+        for contract, quote in gross_quotes.items()
+    }
+    unit_with_maximum_rebate = evaluate_portfolio(
+        system, gross.positions, maximum_rebate_quotes
+    )
+    fee_curve = sum(quote.bid * (1 - quote.bid) for quote in gross_quotes.values())
+    break_even_fee_rate = gross.guaranteed_profit / fee_curve
     gross_depth = optimize_depth(system, gross_books, directions=directions)
     fee_depth = optimize_depth(system, fee_books, directions=directions)
     result = {
@@ -127,10 +144,22 @@ def fed_experiment(event_path: Path, candidate_path: Path,
         "quote_age_ms": observation["max_age_ms"],
         "snapshot_skew_ms": observation["snapshot_skew_ms"],
         "gross_best_quote": gross.to_dict(),
-        "same_unit_portfolio_with_current_fees": unit_with_fees.to_dict(),
+        "same_unit_portfolio_with_documented_5pct_taker_fees": unit_with_fees.to_dict(),
+        "same_unit_portfolio_with_maximum_taker_rebate": unit_with_maximum_rebate.to_dict(),
         "top_level_depth_gross": gross_depth.to_dict(),
-        "top_level_depth_with_current_fees": fee_depth.to_dict(),
+        "top_level_depth_with_documented_5pct_taker_fees": fee_depth.to_dict(),
         "fee_rate": ECONOMICS_FEE_RATE,
+        "fee_verification": {
+            "formula": "shares * fee_rate * price * (1 - price)",
+            "fee_precision_usdc": 0.00001,
+            "taker_only": True,
+            "break_even_fee_rate_for_unit_basket": break_even_fee_rate,
+            "maximum_taker_rebate": MAXIMUM_TAKER_REBATE,
+            "maximum_rebate_effective_fee_rate": (
+                ECONOMICS_FEE_RATE * (1 - MAXIMUM_TAKER_REBATE)
+            ),
+            "source": "Polymarket fee docs and Gamma feeSchedule for all five markets",
+        },
         "depth_limitation": "saved candidate retains only the best level; deeper Vike levels are not included",
     }
     if depth_path:
@@ -320,6 +349,9 @@ def main() -> int:
                 "prototype is limited to components of at most 20 contracts",
                 "no cutting-plane integer oracle or five-leg MILP is implemented",
                 "the optional Vike as-of response is capped at 25 levels per side",
+                "the 5% historical fee is supported by current closed-market metadata and an "
+                "earlier changelog rollout, not a decoded per-fill fee receipt",
+                "the maximum taker-rebate case uses the current account-tier table as a sensitivity",
                 "live experiment is a bounded previously captured feed sample and places no orders",
             ],
         },
@@ -333,8 +365,9 @@ def main() -> int:
     print(json.dumps({
         "historical_fed_partition": {
             key: value for key, value in result["historical_fed_partition"].items()
-            if key in ("gross_best_quote", "same_unit_portfolio_with_current_fees",
-                       "top_level_depth_gross", "top_level_depth_with_current_fees",
+            if key in ("gross_best_quote", "same_unit_portfolio_with_documented_5pct_taker_fees",
+                       "same_unit_portfolio_with_maximum_taker_rebate",
+                       "top_level_depth_gross", "top_level_depth_with_documented_5pct_taker_fees",
                        "vike_depth_25")
         },
         "live_midterm_graph": {

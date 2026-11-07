@@ -2,9 +2,10 @@
 
 Checked 2026-11-06 (America/Chicago). This is a bounded research replica of
 Hongjian Shi and Daojing Zhai, *Combinatorial Arbitrage in Prediction Markets*,
-arXiv:2610.23517v3 (20 October 2026). It uses one historical Vike partition
-snapshot and one 21-second Polymarket WebSocket capture. It does not reproduce
-the paper's market-wide return estimate and it does not place orders.
+arXiv:2610.23517v3 (20 October 2026). It uses three historical Vike partition
+scans, one dense one-hour follow-up, one 25-level depth snapshot, and one
+21-second Polymarket WebSocket capture. It does not reproduce the paper's
+market-wide return estimate and it does not place orders.
 
 ## Result
 
@@ -14,18 +15,20 @@ venue-confirmed five-outcome Federal Reserve partition. At 2026-09-11
 the portfolio's worst settlement liability was $1. The gross guarantee was
 $0.013 per five-leg basket.
 
-That is not an executable net opportunity under the current economics-contract
-fee sensitivity used here. Applying the current 5% fee formula to the same
-portfolio reduces proceeds to $0.98879405 and guaranteed profit to
-**-$0.01120595 per basket**. The optimizer therefore trades zero when allowed to
-choose the fee-aware position. The 5% schedule is a present-day sensitivity,
-not a claim about the fee actually charged at this historical instant.
+That is not an executable net opportunity for an ordinary taker. Polymarket's
+changelog introduced category fees on 2026-03-30 and directed clients to each
+market's `feeSchedule` on 2026-03-31. The event was created on 2026-05-13, and
+Gamma preserves the same rate 0.05, exponent 1, and taker-only schedule on all
+five members. The schedule therefore predates the 2026-09-11 observation.
+Applying it reduces proceeds to $0.98879405 and guaranteed profit to
+**-$0.01120595 per basket** before fee rounding. The optimizer trades zero when
+allowed to choose the fee-aware position.
 
 Vike's as-of API returned up to 25 levels per side for all five books. The
 snapshots were at most 318 ms old and had 318 ms cross-book skew. Walking the
 available bids produced a gross optimum of 11,873.2 shares per leg, $12,017.98
 of proceeds, a $11,873.20 worst-case liability, and **$144.78 gross guaranteed
-profit**. With the same 5% fee sensitivity, the optimum is again zero. The
+profit**. With the documented 5% taker fee, the optimum is again zero. The
 gross result is evidence that the detector and historical data work together;
 it is not evidence that all five legs could have been filled atomically.
 
@@ -38,11 +41,69 @@ manufacture a trade from coherent books.
 
 | Experiment | Feasible payoff states | Best gross guarantee | Fee sensitivity | Outcome |
 |---|---:|---:|---:|---|
-| Fed five-way partition, unit bounds | 5 | $0.013 per basket | -$0.01120595 for the fixed basket | Gross violation; no fee-aware trade |
+| Fed five-way partition, unit bounds | 5 | $0.013 per basket | -$0.01120595 before rounding | Gross violation; no ordinary-taker trade |
 | Fed partition, saved top levels | 5 | $119.72 | $0 optimized | Gross violation; no fee-aware trade |
 | Fed partition, Vike depth up to 25 levels | 5 | $144.78 | $0 optimized | Gross violation; no fee-aware trade |
+| Fed partition, maximum 50% taker-rebate sensitivity | 5 | $144.78 | $7.08 at 7,894.04 shares/leg | Account-conditional; rebate is not universal |
 | Live midterm graph, certified relations | 5 | $0 across 63 states | $0 | No window observed |
 | Live midterm graph, stronger hypothesis | 4 | $0 across 63 states | $0 | No window observed |
+
+## Transaction-cost verification
+
+The official fee formula is `C × feeRate × p × (1-p)`. At the five bids, the
+unrounded fee for one share per leg is $0.02420595. Polymarket rounds fees to
+five decimal places; rounding each unit leg produces $0.02421 and a net result
+of **-$0.01121**. Rounding cannot change the sign. The fee coefficient that
+exactly consumes the $0.013 gross edge is 0.0268529019, well below 0.05.
+
+| Cost item | Treatment | Effect on the September unit basket |
+|---|---|---:|
+| Bid/ask spread | Already included by selling at displayed bids | Included in $0.013 gross edge |
+| Economics taker fee | Documented rate 0.05, exponent 1, taker-only | -$0.02421 after per-leg rounding |
+| Maker fee | Officially zero | A passive fill avoids taker fees but does not guarantee five-leg execution |
+| Negative-risk conversion | Atomic NO-to-all-other-YES conversion; no separate conversion fee found | Makes a complete five-YES set capital-efficient |
+| Gas | Deposit Wallet operations can use Polymarket's relayer | No exchange fee modeled; direct-wallet gas and operational setup remain wallet-specific |
+| Deposit/withdrawal | Polymarket says it charges no fee; intermediaries may | Excluded from per-trade edge |
+| Slippage and depth | Price-level LP walks displayed bids | Included up to the 25-level API cap |
+| Legging, cancel and latency risk | Five books cannot be taken atomically through the CLOB | Unpriced downside; weakens execution claim |
+| Capital lock and settlement time | Not a protocol transaction fee | Excluded from the dollar guarantee calculation |
+
+This is high-confidence historical evidence, but it is not a per-fill fee
+receipt. Gamma exposes the schedule currently preserved on the closed market,
+and the public trade feed does not include the charged fee. An archived Gamma
+response from 2026-09-11 or decoded on-chain fills would be the strongest final
+check against an undocumented, temporary event-specific fee holiday. No such
+holiday was found in the official changelog. The conclusion is also robust to a
+4% coefficient; the basket only breaks even below 2.6853% before rebates.
+
+Polymarket's taker-rebate program began on 2026-05-28. Its current table ranges
+from 3% to 50%; rebates depend on an account's rolling 30-day weighted volume,
+apply only after a tier is reached, pay daily, require a $1 accrued minimum, and
+can change. The maximum 50% tier reduces the effective coefficient to 0.025.
+Under that special
+case, the rounded unit result is about **+$0.00090**, and the 25-level model
+finds **$7.08** at 7,894.04 shares per leg. The 44% tier remains negative. The
+50% case is an account-conditional rebate opportunity rather than a universal
+arbitrage guarantee.
+
+The CLOB fee endpoint currently returns `base_fee: 1000` for the token. Under
+CLOB V2, fees are set at match time and signed orders no longer carry
+`feeRateBps`; the official changelog says to use `feeSchedule`. The value 1000
+must not be interpreted as a 10% user fee.
+
+Primary sources checked on 2026-11-06 America/Chicago:
+
+- [Polymarket fees](https://docs.polymarket.com/trading/fees)
+- [Predictions changelog](https://docs.polymarket.com/changelog/predictions)
+- [Taker rebates](https://docs.polymarket.com/programs/taker-rebates)
+- [Negative-risk mechanics](https://docs.polymarket.com/concepts/negative-risk)
+- [Order lifecycle](https://docs.polymarket.com/concepts/order-lifecycle)
+- [Gamma event 481717](https://gamma-api.polymarket.com/events/481717)
+- [Data API token lookup](https://data-api.polymarket.com/v2/tokens?condition=0x128d7d75905674954c484aa559fd18435376720a91f4614a2a5c2b60aa94c900)
+
+An independent-model prompt with the identifiers, required evidence, and
+falsification checks is in
+[transaction-cost-cross-validation-prompt.md](transaction-cost-cross-validation-prompt.md).
 
 ## Representation implemented from the paper
 
@@ -120,6 +181,73 @@ quotes to disappear before a five-leg taker order reaches the venue. A trading
 claim requires replaying the updates between each book's `as_of_ts` and the
 modeled arrival time, then requiring every leg to fill.
 
+The September basket membership is comprehensive for that event. Five
+independent structural checks agree:
+
+1. Gamma event 481717 returns exactly five markets.
+2. Data API v2 resolves the negative-risk market ID to exactly ten tokens: one
+   YES/NO pair at each question index 0–4. Its settlement records show exactly
+   one winning YES, the 25 bp increase at index 3.
+3. Every member is binary Yes/No, has a unique condition ID and question ID,
+   and shares negative-risk market ID
+   `0x128d7d75905674954c484aa559fd18435376720a91f4614a2a5c2b60aa94c900`.
+4. The event is standard negative risk, with `negRiskAugmented=false`; there is
+   no mutable placeholder or `negRiskOther` member.
+5. Group indices run from 0 through 4, and the common rules cover 50+ decrease,
+   25 decrease, no change, 25 increase, and 50+ increase. Intermediate changes
+   are rounded into a listed bucket, and no statement defaults to no change.
+
+Vike recorded both YES and NO books for all five conditions over a 53.65-day
+common interval. A two-minute event-tape gap query found no gap between any of
+the five YES snapshots and the September candidate; snapshot ages were 0–318 ms.
+This certifies the logical basket and the captured state. It does not make a
+five-order CLOB execution atomic.
+
+## Discovery breadth and edge-size audit
+
+The current research is broad enough to validate this basket, but it is not a
+comprehensive Polymarket discovery system. A structural audit of the bounded
+top-200 ended-event catalog produced these counts:
+
+| Scope | Events/groups | Contracts/market records | Result |
+|---|---:|---:|---|
+| Supplied Gamma top-event catalog | 200 events | 23,690 market records | Bounded by selection; not a universe census |
+| Strict standard negative-risk exact-one groups | 32 groups | 174 contracts | 25 three-way, four five-way, and one each of 19, 26, and 34 members |
+| Selected Vike event probes | 23 events | — | Hand-selected research subset |
+| Complete exact-one groups with all books and common overlap | 4 groups | 18 contracts | Fed July/September/October and Nottingham/Arsenal |
+
+The strict audit rejects augmented negative-risk groups, placeholders, member
+ID mismatches, non-binary outcomes, duplicate identifiers, and groups with
+fewer than two markets. That prevents unsafe exact-one assumptions. It still
+does not discover semantic implications and conjunctions between separate
+events, venue-derived sports relations, every paginated Gamma event, or every
+Vike instrument. A comprehensive implementation must maintain a full event
+census and versioned relation graph rather than start from top-volume events.
+
+The observed Fed edges are consistently small, but the scans are samples rather
+than maxima over every message:
+
+| Basket and scan | Valid synchronized observations | Largest gross sell-all-YES edge | Fee result |
+|---|---:|---:|---|
+| Fed July, 48 times over common history | 5 | 0.009 | Negative at documented 5% economics fee |
+| Fed September, 48 times over common history | 3 | 0.013 | Negative at documented 5% economics fee |
+| Fed September, 30-second grid over one hour | 17 | 0.013 | 13 gross-positive; zero positive after 5% fee |
+| Fed October, 48 times over common history | 3 | 0.002 nominal | Zero-fee metadata, but candidate rejected after tape-gap validation |
+
+In the dense September hour, valid gross edges ranged from -0.008 to +0.013;
+the median was +0.003. Fee-adjusted values ranged from -0.0321467 to
+-0.01120595. The 1.3¢ candidate appeared at two consecutive 30-second samples.
+This supports “small in the observations tested.” It does not prove that 1.3¢
+was the event-wide maximum. That claim requires event-driven replay of all
+22.20 million recorded messages with gap invalidation.
+
+The October case demonstrates the validation boundary. Its as-of snapshots
+showed a zero-fee 0.2¢ gross edge and a 25-level LP found $1.74. Full tape replay
+then found a recorded `gap_start` after every last snapshot and no authoritative
+post-gap snapshot before the candidate. Even though price changes resumed and
+the reconstructed top prices still summed to 1.002, the complete state remained
+uncertain, so the candidate is rejected rather than counted as arbitrage.
+
 ## Live graph: connected 2026 midterm contracts
 
 The live sample contains three YES contracts:
@@ -164,6 +292,7 @@ Implemented:
 - fee-aware fixed-portfolio evaluation;
 - price-level depth LP with an opening-direction restriction;
 - Vike as-of historical depth ingestion;
+- conservative standard negative-risk group discovery audit;
 - Polymarket WebSocket snapshot/change replay;
 - positive-window accounting;
 - tests for relation semantics, licensed partition trades, fees, depth, and
@@ -181,7 +310,7 @@ Still needed for a paper-scale result:
 - settlement joins, capital reuse, and return calculations;
 - modeled 100 ms–1 s order delays, partial fills, cancel races, and per-leg
   venue acknowledgements;
-- historically effective fee schedules and negative-risk conversion mechanics;
+- automated effective-dated fee histories for every market category;
 - audited semantic relation discovery with source text and confidence tiers.
 
 The paper reports 491,827 detected windows and 125,095 executed windows from
@@ -209,6 +338,14 @@ python tools/combinatorial_arbitrage.py \
 The experiment uses ignored raw inputs under `data/local/`:
 
 ```bash
+python tools/audit_relation_discovery.py \
+  --catalog data/local/vike/other-research/gamma-top200-ended-window.json \
+  --probe data/local/vike/other-research/vike-fed-events.json \
+  --probe data/local/vike/other-research/vike-finance-deadline-events.json \
+  --probe data/local/vike/other-research/vike-politics-events.json \
+  --probe data/local/vike/other-research/vike-sports-events.json \
+  --output data/local/vike/other-research/relation-discovery-audit.json
+
 python tools/fetch_vike_partition_depth.py \
   --candidate data/local/vike/other-research/fed-september-exact-candidate.json \
   --depth 25 \

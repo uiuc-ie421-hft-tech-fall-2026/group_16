@@ -208,8 +208,8 @@ not based on the number of apparent arbitrages.
 
 | Rank | Event (Gamma ID) | Category; recorded conditions | Graph and overlap | Book/activity assessment | Limitation | Score |
 |---:|---|---|---|---|---|---:|
-| 1 | Fed October (`606422`) | Economics; 5/5 | exact-one; 5 nodes, 11 constraints, 100%, 92.51 d | 27.45M events; long simultaneous history | historical fee schedule needs archiving | 5 |
-| 2 | Fed September (`481717`) | Economics; 5/5 | exact-one; 5 nodes, 11 constraints, 100%, 53.65 d | 22.20M; exact replay and deep quotes tested | current fees erased sampled gross edge | 5 |
+| 1 | Fed October (`606422`) | Economics; 5/5 | exact-one; 5 nodes, 11 constraints, 100%, 92.51 d | 27.45M events; long simultaneous history | zero-fee nominal edge failed tape-gap validation | 5 |
+| 2 | Fed September (`481717`) | Economics; 5/5 | exact-one; 5 nodes, 11 constraints, 100%, 53.65 d | 22.20M; exact replay and deep quotes tested | documented 5% fees erased sampled gross edge | 5 |
 | 3 | Brazil president (`45915`) | Politics; 17 full + 2 partial of 32 | 136 exclusions; 100%, 39.35 d | 62.01M events on full pairs | recorded subset is not exhaustive | 5 |
 | 4 | Russia most seats (`149589`) | Politics; 6 full + 2 partial of 34 | 15 exclusions; 100%, 44.84 d | 32.53M events on full pairs | recorded subset is not exhaustive | 4 |
 | 5 | WTI August (`746379`) | Finance; 23 full + 1 partial of 29 | two implication chains; max 21/23 simultaneous | 15.47M events | duplicate label and tail sparsity | 4 |
@@ -296,13 +296,15 @@ Exactly one `Yes` pays, so four of five `No` shares pay: gross payoff 4.000 and
 gross edge 0.013 per share. All ten books were present; their as-of timestamps
 were no more than 318 ms old and 318 ms apart.
 
-Polymarket's current fee documentation gives
+Polymarket's fee documentation gives
 `fee = shares × feeRate × price × (1-price)`. Gamma labels these markets
-`economics_fees` and reports fees enabled. At the current 5% economics rate, the
+`economics_fees`, reports fees enabled, and preserves rate 0.05, exponent 1,
+and taker-only charging on all five members. The official changelog introduced
+category fees before this event was created. At the documented 5% rate, the
 five taker fees total 0.02420595 per share, giving a net edge of
 **-0.01120595**. Even a 4% rate would give -0.00636476. This is therefore not a
-validated executable arbitrage. The exact historical fee schedule still needs
-to be archived by effective date before final backtesting.
+validated ordinary-taker arbitrage. An effective-dated Gamma snapshot or decoded
+fill remains the strongest check against an undocumented temporary fee holiday.
 
 The 7,894-share figure is only displayed top-level capacity. A replay must also
 allow for capture delay, cross-leg execution, adverse book changes, tick/rounding
@@ -624,7 +626,8 @@ incomplete election groups to test missing-outcome graph handling, and use the
 remaining sports/esports groups for semantic-normalization experiments.
 
 The missing pieces are a complete Vike condition index, verified access to the
-50,000-row REST extraction route, effective-dated historical fees, versioned
+50,000-row REST extraction route, automated effective-dated fees across every
+market category, versioned
 resolution text, and replay audits beyond the sampled Fed token. Those gaps are
 manageable and do not justify replacing Vike; they define the first data
 engineering and validation milestones.

@@ -169,6 +169,10 @@ def main() -> int:
         "event_id": event["event_id"],
         "title": event["title"],
         "relationship_assumption": "exactly one Yes outcome pays 1",
+        "candidate_semantics": (
+            "valid means all nearest as-of snapshots passed availability, age, and skew checks; "
+            "event-tape gap validation is still required before counting executable arbitrage"
+        ),
         "fee_types": sorted({str(market.get("fee_type")) for market in markets}),
         "market_count": len(markets),
         "token_count": len(token_ids),

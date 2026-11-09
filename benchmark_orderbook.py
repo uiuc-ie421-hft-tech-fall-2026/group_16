@@ -1,7 +1,7 @@
 """Bounded, paced full-L2 REST benchmark. Stops on errors or excessive backlog.
 
-Uses the existing ubs conda environment. Single-book stages: 10, 25, 50, 100,
-150 requests/second. --batch discovers ten books and tests 1, 2, 4, 5 batch
+Single-book stages: 10, 25, 50, 100, 150 requests/second. --batch discovers ten
+books and tests 1, 2, 4, 5 batch
 requests/second. Batch mode respects the lower allowance reported by a live
 HTTP 429, rather than the larger documentation figure. No automatic retries.
 An explicit --probe-published-batch-limit flag tests the published allowance.
@@ -15,7 +15,6 @@ import csv
 from datetime import datetime, timezone
 import gzip
 import hashlib
-import importlib
 import json
 from pathlib import Path
 import re
@@ -23,7 +22,7 @@ import time
 
 import httpx
 
-app = importlib.import_module("try")
+import orderbook_snapshot as app
 LIMIT = 1500
 WINDOW = 10.0
 MAX_RATE = LIMIT / WINDOW

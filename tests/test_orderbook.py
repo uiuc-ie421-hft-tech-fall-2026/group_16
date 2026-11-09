@@ -1,6 +1,5 @@
 import contextlib
 import csv
-import importlib
 import io
 import tempfile
 import unittest
@@ -10,7 +9,7 @@ from unittest.mock import Mock, patch
 
 import requests
 
-app = importlib.import_module("try")
+import orderbook_snapshot as app
 
 
 def raw_book(asset="123", bids=None, asks=None):

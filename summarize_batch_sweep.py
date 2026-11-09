@@ -190,7 +190,7 @@ def report(output, stages, best, confirmed, audits):
                     f"book snapshots/s with {broadest['batch_size']} books at {broadest[HZ]:.2f} Hz/book**, "
                     f"with p95 request-to-recorded latency {broadest['ready_p95_ms']:.1f}ms.")
     lines = ["# Polymarket: book count, refresh Hz, latency and client capacity", "",
-        f"Experiment started **{config['started_utc']}**. Public read-only POST `https://clob.polymarket.com/books`, conda environment `ubs`.", "",
+        f"Experiment started **{config['started_utc']}**. Public read-only POST `https://clob.polymarket.com/books`; dependencies installed from `requirements.txt`.", "",
         "## Main result", "", headline, "",
         "The chart measures complete refreshes **per outcome book**, not requests summed across books. Each accepted batch contains both sides and every exposed L2 price level for every requested outcome ID.", "",
         "![Book count versus delivered Hz, latency and aggregate throughput](book_vs_hz.png)", "",
@@ -299,7 +299,7 @@ def report(output, stages, best, confirmed, audits):
             lines.append(f"| {label} | {r['REST_distinct_contents']:,} | {r['WS_distinct_contents']:,} | {r['WS_updates_after_snapshot']:,} |")
         lines += ["", "Stream counts include initialization and the short tail after polling, so distinct-state counts are descriptive rather than an exact equal-window event-loss percentage. A matching earlier state does not alone prove stale caching; updates can occur during transit and the channels can arrive in either order. Samples with matching full contents but an inconsistent same-hash association remain a reconstruction/hash-semantics ambiguity; the evidence does not identify a source fault. Any first-observation timing in the saved analysis is conditioned on states observed by both channels, and is not an unbiased exchange-to-client latency estimate. Full raw stream and REST records, replayed states and per-sample comparisons are retained in [freshness_40hz](freshness_40hz/summary.json).", ""]
     lines += ["",
-        "## Reproduce and artifacts", "", "```bash", "conda activate ubs",
+        "## Reproduce and artifacts", "", "```bash", "source .venv/bin/activate",
         "python batch_sweep.py --output batch_sweep_results_new",
         "python summarize_batch_sweep.py batch_sweep_results_new --audit", "```", "",
         "Use `--resume` with the same sweep arguments and existing output directory after interruption. `--sizes`, `--rates`, `--seconds`, `--confirm-seconds`, and `--manifest` customize a new run. Live availability changes; exact results are not guaranteed reproducible.", "",

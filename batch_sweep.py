@@ -1,7 +1,7 @@
 """Sequential full-L2 batch size/rate experiment with audited book replacement.
 
-Run in conda env ubs. Uses one shared 500-request/10-second budget, stops
-on throttling, and waits 60 seconds before the next stage after HTTP 429.
+Uses one shared 500-request/10-second budget, stops on throttling, and waits 60
+seconds before the next stage after HTTP 429.
 All complete successful raw responses are retained. Unavailable assets are
 replaced between attempts; incomplete attempts remain visible in the results.
 """

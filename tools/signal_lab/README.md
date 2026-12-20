@@ -1,6 +1,6 @@
 # Reproduce Signal & Delay
 
-Read the [paper](../../reports/btc-lead-lag/signal-and-delay.pdf) or [Markdown](../../reports/btc-lead-lag/signal-and-delay.md). To explore offline, open [index.html](../../reports/timing-review/edition/index.html) in a browser with JavaScript enabled. Keep the entire edition directory together. For `reports/timing-review/edition/Signal-and-Delay.zip`, extract the entire archive and open `Signal and Delay/index.html`. Reading requires no server, Python, credentials or raw data.
+Read the [paper](../../reports/paper/paper.pdf) or [Markdown](../../REPORT.md). To explore offline, open [index.html](../../reports/timing-review/edition/index.html) in a browser with JavaScript enabled. Keep the entire edition directory together. If you package the reader with `--zip`, extract the entire `Signal-and-Delay.zip` and open `Signal and Delay/index.html`. Reading requires no server, Python, credentials or raw data.
 
 ## Scope and setup
 
@@ -116,7 +116,7 @@ Stop on a failed block. These steps use local files, except `recorder_book`, whi
 
 - `recorder` builds the autumn price tapes and `recorder_events` scores them with the August rules on both clocks. `recorder_study`, `delay_levels`, `stamp_order` and `recorder_monitor` read those two and write the autumn results.
 - `recorder_book` rebuilds selected full books to check the best prices, counts nearly empty hours, and measures the gap between a trade report and the quote change it caused. `print_pairs` runs the same gap test on four August days. Both search in either order.
-- `review` holds the checks made after the [scientific review](../../reports/timing-review/audit.md): worst cases for shocks with a quote just before, the matched move by day and with Bitcoin still, the first trade that completes each move, and response lengths with a wrong clock. It stops if its matched move differs from `stress.json` or `recorder.json`.
+- `review` holds the checks made after the [scientific review](https://github.com/uiuc-ie421-hft-tech-fall-2026/group_16/blob/4bd1ac36e873dd1eb19f01e6d566c056a09a738b/reports/timing-review/audit.md): worst cases for shocks with a quote just before, the matched move by day and with Bitcoin still, the first trade that completes each move, and response lengths with a wrong clock. It stops if its matched move differs from `stress.json` or `recorder.json`.
 - `travel` compares response times with the time light needs from Tokyo to London. Polymarket's documentation names London for its servers, and a public timing test points to Tokyo for Binance. It must return the December 10 paper's August counts before it scores autumn.
 - `timing_review.missing` and `challenge_missing` write the missing-outcome map in `reports/timing-review/`. The manifest hashes both JSON files and the reader stops if they differ from the autumn result. Rerun `provenance` after changing them.
 - Where each matched set takes its worst shift, `stress`, `bounds`, `episodes` and `recorder_study` try every possible shift inside the limit. Limits are still reported in 5 ms steps.
@@ -136,19 +136,14 @@ print("Changed sections", sorted(k for k in a.keys() | b.keys() if a.get(k) != b
 ' "$scratch/reference.json" "$study/evidence/provenance.json"
 ```
 
-## Verify, typeset and package
+## Verify and package
 
-To rebuild only the paper and reader from existing evidence, start here after setup. Keep the original HTML, CSS, JavaScript and icon in `reports/timing-review/edition/`. The build verifies hashes and cross-table counts, updates `evidence.js`, copies the PDF and packages the reader. The tests come last because one of them checks the links to the finished files.
+To rebuild the reader from existing evidence, start here after setup. Keep the original HTML, CSS, JavaScript and icon in `reports/timing-review/edition/`. The build verifies hashes and cross-table counts, updates `evidence.js` and copies the final paper, `reports/paper/paper.pdf`, into the reader. Add `--zip` to package the reader. The tests come last because one of them checks the links to the finished files.
 
 ```sh
 (
   set -e
-  if ! .venv/bin/python -I -B -c 'import reportlab' 2>/dev/null; then
-    IE421_PYTHON="$HOME/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3"
-  fi
-  run_ie421_module signal_lab.report
-  unset IE421_PYTHON
-  run_ie421_module signal_lab.build --include-pdf --zip
+  run_ie421_module signal_lab.build
   .venv/bin/python -I -B -c '
 import sys, unittest
 from pathlib import Path
@@ -158,10 +153,10 @@ unittest.main(module=None, argv=["unittest", "discover", "-s", "tests"])
 )
 ```
 
-The report checks evidence hashes and page overflow, then writes `signal-and-delay.md` and `signal-and-delay.pdf`. This laptop's analysis environment lacks ReportLab. The fallback above uses a separate interpreter with ReportLab 4.4.10 for the report only. Elsewhere, install the declared dependencies in `.venv`. Fonts come from Matplotlib or `report --fonts DIRECTORY` containing DejaVu Sans regular, bold and mono faces.
+The final report is typeset with LaTeX from `reports/paper/paper.tex`. `reports/paper/figures.py` draws its figures from the evidence, `reports/paper/check.py` compares its numbers with the evidence, and `reports/paper/markdown.py` writes `REPORT.md`. The commands are in [verification.md](../../reports/paper/verification.md). `signal_lab.report` typeset the earlier report of December 2026, which is now in the history of the course repository; `check.py` still uses its statement builders.
 
 ## Working with the submitted code
 
-The dashboard, sample book data, sensitivity explorer, Three.js renderer, controls and both PDFs are bundled locally. The site source lives in `reports/timing-review/edition/`. The builder refreshes generated data and checksums in place. The 3D view reads the replay data and falls back to a canvas projection when WebGL is unavailable.
+The dashboard, sample book data, sensitivity explorer, Three.js renderer, controls and the final paper are bundled locally. The site source lives in `reports/timing-review/edition/`. The builder refreshes generated data and checksums in place. The 3D view reads the replay data and falls back to a canvas projection when WebGL is unavailable.
 
-To regenerate the sensitivity tables and typeset the four-page review after obtaining the raw caches, follow [the supplement instructions](../../reports/timing-review/README.md), then refresh provenance, regenerate the main paper, and build the dashboard. For the submitted evidence alone, the [shorter procedure](../../README.md) needs no raw caches. Source fingerprints cover the final Python modules in the four analysis packages. Archived experiments have separate manifests.
+To regenerate the sensitivity tables after obtaining the raw caches, follow [the instructions](../../reports/timing-review/README.md), then refresh provenance, build the dashboard and run `reports/paper/check.py` against the report. For the submitted evidence alone, the [shorter procedure](../../README.md) needs no raw caches. Source fingerprints cover the final Python modules in the four analysis packages. Archived experiments have separate manifests.

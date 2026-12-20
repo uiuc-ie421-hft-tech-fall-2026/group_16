@@ -2,7 +2,7 @@
 
 **IE 421 research note · Written December 10, 2026, before the analyses below were run**
 
-This note fixes the design of the analyses that follow the [pooled August event study](august-event-study.md).
+This note fixes the design of the analyses that follow the [pooled August event study](https://github.com/uiuc-ie421-hft-tech-fall-2026/group_16/blob/4bd1ac36e873dd1eb19f01e6d566c056a09a738b/reports/btc-lead-lag/august-event-study.md).
 - Everything in that study stays frozen: the shock detector, the quote and response rules, the main sample and the inference method.
 - New analyses are listed here as pre-specified, or marked as exploratory where they are added later.
 - Deviations go under "Changes after the freeze" at the end.

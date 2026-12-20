@@ -6,7 +6,7 @@ Shuming Zhao · Haohan Li · Sisi Chen · Chaozhi Geng
 
 University of Illinois Urbana-Champaign
 
-[Open the dashboard](reports/timing-review/edition/index.html) · [Read the 19-page report](reports/btc-lead-lag/signal-and-delay.pdf) · [Presentation guide](reports/btc-lead-lag/defense.md) · [Four-page scientific review](reports/timing-review/timing-review.pdf)
+[Read the final report](REPORT.md) · [Report as PDF](reports/paper/paper.pdf) · [Open the dashboard](reports/timing-review/edition/index.html)
 
 ## What survives clock uncertainty?
 
@@ -16,7 +16,7 @@ The study uses August 8–21 and October 17–November 8, 2026. August combines 
 
 ## Explore the study
 
-Extract the entire repository and open **index.html** in a browser with JavaScript enabled. Everything needed for the dashboard is local. The compact dashboard ZIP is also self-contained. Open its own index.html after extraction. Links on a repository hosting page may display HTML source.
+Extract the entire repository and open **index.html** in a browser with JavaScript enabled. Everything needed for the dashboard is local. Links on a repository hosting page may display HTML source.
 
 | View | What to try |
 | --- | --- |
@@ -33,22 +33,23 @@ The [3D order book](reports/timing-review/edition/orderbook-3d.html) uses the sa
 
 | Track | Evidence | Methods and code |
 | --- | --- | --- |
-| BTC jumps and quote responses | [Main study](reports/btc-lead-lag/signal-and-delay.md) · [Specification grid](reports/btc-lead-lag/evidence/specifications.csv) | [Study pipeline](tools/signal_lab/README.md) · [August event detector](tools/speed_bump/lead_lag.py) |
-| Clock alignment and delivery | [Timestamp audit](reports/btc-lead-lag/timestamp-audit.md) · [August diagnostics](reports/timebase/pmdata-aug2026/README.md) | [Timebase model](tools/timebase/README.md) · [Relative timing alarm](tools/signal_lab/recorder_monitor.py) |
-| Sensitivity and replication | [Methods and tables](reports/timing-review/README.md) · [Independent checks](reports/timing-review/replication.md) | [Missing outcomes](tools/timing_review/missing.py) · [Response width](tools/timing_review/width.py) |
-| Offline presentation | [Reader assets](reports/timing-review/edition/) | [Build and validation](tools/signal_lab/build.py) · [Paper generator](tools/signal_lab/report.py) |
+| BTC jumps and quote responses | [Final report](REPORT.md) · [Specification grid](reports/btc-lead-lag/evidence/specifications.csv) | [Study pipeline](tools/signal_lab/README.md) · [August event detector](tools/speed_bump/lead_lag.py) |
+| Clock alignment and delivery | [August clock diagnostics](reports/timebase/pmdata-aug2026/) | [Timebase model](tools/timebase/README.md) · [Relative timing alarm](tools/signal_lab/recorder_monitor.py) |
+| Sensitivity and replication | [Sensitivity tables](reports/timing-review/README.md) · [Test plan](reports/timing-review/protocol.md) | [Missing outcomes](tools/timing_review/missing.py) · [Response width](tools/timing_review/width.py) |
+| Offline presentation | [Reader assets](reports/timing-review/edition/) | [Build and validation](tools/signal_lab/build.py) · [Report source and checks](reports/paper/verification.md) |
 
 ## Reproduce from the included evidence
 
-Use Python 3.11+ in a virtual environment at the repository root. These commands re-typeset the report, verify the evidence, assemble the offline reader and run the tests. The first dependency installation needs a package source.
+Use Python 3.11+ in a virtual environment at the repository root. These commands verify the evidence, assemble the offline reader and run the tests. The first dependency installation needs a package source.
 
 ```sh
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
-python -m tools.signal_lab.report
-python -m tools.signal_lab.build --zip
+python -m tools.signal_lab.build
 python -m unittest discover -s tests
 ```
 
-The build writes `reports/timing-review/edition/Signal-and-Delay.zip`. The [input manifest](reports/btc-lead-lag/evidence/provenance.json) records the checksums and verified comparisons. The [full reconstruction guide](tools/signal_lab/README.md) describes the pinned upstream files and large local caches needed to start from raw observations. They are excluded from submission. Code and analysis assistance are disclosed on the last page of the report.
+The [input manifest](reports/btc-lead-lag/evidence/provenance.json) records the checksums and verified comparisons. The [full reconstruction guide](tools/signal_lab/README.md) describes the pinned upstream files and large local caches needed to start from raw observations. They are excluded from submission. The report's LaTeX source, figure code and number check are in [reports/paper](reports/paper/), and [verification.md](reports/paper/verification.md) lists the commands. Code and analysis assistance are disclosed in the report.
+
+Earlier drafts of the report, presentation notes and working notes are not in this tree. They remain in the history of the course repository, for example at [commit 4bd1ac3](https://github.com/uiuc-ie421-hft-tech-fall-2026/group_16/tree/4bd1ac36e873dd1eb19f01e6d566c056a09a738b).

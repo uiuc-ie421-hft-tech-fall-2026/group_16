@@ -45,7 +45,7 @@ class ReaderTests(unittest.TestCase):
     def test_zip_uses_only_portable_assets(self):
         (self.site / "ignored.csv").write_text("raw")
         dest = self.base / "bundle.zip"
-        with patch.object(build, "ROOT", self.base):
+        with patch.object(build, "PAPER", self.base / "signal-and-delay.pdf"):
             build.package_site(self.site, dest)
             with ZipFile(dest) as reader:
                 self.assertEqual(

@@ -45,3 +45,10 @@ artifacts/
 /COORDINATION.md
 /reports/demo-scripts/
 /reports/timing-review/edition/Signal-and-Delay.zip
+
+# Earlier reports, removed from the submission on Dec 20, 2026 and kept in the history.
+# The old generators still write them if run.
+/reports/btc-lead-lag/signal-and-delay.md
+/reports/btc-lead-lag/signal-and-delay.pdf
+/reports/timing-review/timing-review.pdf
+/reports/timing-review/replication.txt

@@ -16,6 +16,7 @@ from __future__ import annotations
 from hashlib import sha256
 from pathlib import Path
 import re
+import subprocess
 import sys
 
 HERE = Path(__file__).resolve().parent
@@ -25,7 +26,9 @@ import figures  # noqa: E402, F401  puts the project root on the path and replac
 from tools.signal_lab import report  # noqa: E402
 from tools.signal_lab.report import count, interval, number, pc, signed  # noqa: E402
 
-REPORT = ROOT / "reports/btc-lead-lag/signal-and-delay.md"
+REPORT = "reports/btc-lead-lag/signal-and-delay.md"
+# The original report left the tree on December 20, 2026. This commit still holds it.
+HISTORY = "4bd1ac36e873dd1eb19f01e6d566c056a09a738b"
 ORIGINALS = {
     "reports/btc-lead-lag/signal-and-delay.md": "37b74e8a59eb291c6419be7fc68f90ce793b6fcfaa2c4872374b66493009cd39",
     "reports/btc-lead-lag/signal-and-delay.pdf": "792eb55901ecb3397273beb853fa4cf255a7f765310d849f67abef8e89d36961",
@@ -34,6 +37,14 @@ ORIGINALS = {
 AVOID = "delve tapestry crucial importantly notably worth noting breathtaking groundbreaking seamless leverage landscape testament key takeaway pivotal underscore".split()
 NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
 failures = []
+
+
+def original(path):
+    """The original file from the tree, else from the commit HISTORY; None if neither has it."""
+    if (ROOT / path).exists():
+        return (ROOT / path).read_bytes()
+    shown = subprocess.run(["git", "-C", str(ROOT), "show", f"{HISTORY}:{path}"], capture_output=True)
+    return shown.stdout if shown.returncode == 0 else None
 
 
 def fail(kind, what):
@@ -524,7 +535,11 @@ def main():
             covered[at : at + len(v)] = [True] * len(v)
 
     # 3. coverage
-    source = re.sub(r"\((?:page|pages) [\d, and]+\)|https?://\S+", " ", REPORT.read_text())
+    first = original(REPORT)
+    if first is None:
+        sys.exit(f"{REPORT} is in neither the tree nor commit {HISTORY}: run this in a full clone")
+    first = first.decode()
+    source = re.sub(r"\((?:page|pages) [\d, and]+\)|https?://\S+", " ", first)
     known = numbers(plain(source))
     inside = outside = 0
     for m in list(NUMBER.finditer(text)):
@@ -558,7 +573,7 @@ def main():
     entries = set(re.findall(r"@\w+\{(\w+),", bib))
     for v in cited ^ entries:
         fail("citation and entry differ", v)
-    for link in re.findall(r"\]\((https?://[^)]*)\)", REPORT.read_text()):
+    for link in re.findall(r"\]\((https?://[^)]*)\)", first):
         address = link.split("#")[0]
         if address not in bib:
             fail("source missing from the references", address)
@@ -568,7 +583,10 @@ def main():
     if "---" in tex or "—" in tex:
         fail("punctuation", "an em-dash")
     for path, digest in ORIGINALS.items():
-        if sha256((ROOT / path).read_bytes()).hexdigest() != digest:
+        data = original(path)
+        if data is None:
+            fail("original missing", path)
+        elif sha256(data).hexdigest() != digest:
             fail("original changed", path)
 
     figures_used = set(re.findall(r"\\includegraphics\{([^}]*)\}", body))

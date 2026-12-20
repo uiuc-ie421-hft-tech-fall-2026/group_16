@@ -171,7 +171,7 @@ At 20:00 UTC Simon set the final data scope: PMData for August 8–21 stays, a p
 
 ### December 20, 2026, 01:50 UTC · C17, checks after Codex's review
 
-**Recorded after scoring.** Codex planned two tests before running them ([X25 and X26](../timing-review/protocol.md)) and [reviewed the whole study](../timing-review/audit.md). Claude rebuilt both tests with separate code, then added the checks below. All of them follow earlier results, so they are exploratory. No verdict above changes. Results are in `evidence/review.json` unless another file is named.
+**Recorded after scoring.** Codex planned two tests before running them ([X25 and X26](../timing-review/protocol.md)) and [reviewed the whole study](https://github.com/uiuc-ie421-hft-tech-fall-2026/group_16/blob/4bd1ac36e873dd1eb19f01e6d566c056a09a738b/reports/timing-review/audit.md). Claude rebuilt both tests with separate code, then added the checks below. All of them follow earlier results, so they are exploratory. No verdict above changes. Results are in `evidence/review.json` unless another file is named.
 
 - **Shocks with a quote just before.** Most unknown outcomes had no two-sided quote before the shock, a condition known before the outcome. Keep only shocks and controls that had one, then count every remaining unknown against the result. Autumn's worst case is +32.0 points (29.5 to 34.4). Over all recorded shocks it is −3.6 (−8.4 to 1.3). Always quote the two together.
 - **Every shift inside a limit.** Where each matched set takes its worst shift, the search first tried 5 ms steps. It now tries every possible shift. Autumn survives 50 ms of clock error instead of 55. August's main sample still survives 130 ms.

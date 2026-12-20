@@ -59,8 +59,7 @@ class SubmissionTests(unittest.TestCase):
         ])
 
     def test_final_documents_and_checksums(self):
-        for name, directory in (("signal-and-delay.pdf", build.ROOT), ("timing-review.pdf", build.REVIEW)):
-            self.assertEqual(build.digest(directory / name), build.digest(build.SITE / name))
+        self.assertEqual(build.digest(build.PAPER), build.digest(build.SITE / "signal-and-delay.pdf"))
         inventory = (build.SITE / "SHA256SUMS.txt").read_text().splitlines()
         self.assertEqual(inventory, [sha256((build.SITE / n).read_bytes()).hexdigest() + "  " + n for n in build.ASSETS])
         manifest = build.load(build.EVIDENCE / "provenance.json")

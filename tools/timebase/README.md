@@ -160,7 +160,7 @@ estimate here; the synthetic feeds above are the check on that.
 - The floors allow the receiver's clock to be at most 127 ms ahead of Binance's and at most 10 ms ahead of
   Polymarket's on November 7. With the server's location unknown, nothing here bounds either one from below.
 
-The summaries and diagnostics are in [autumn-2026-11-07](../../reports/timebase/autumn-2026-11-07/summary.json)
+The summaries are in [autumn-2026-11-07](../../reports/timebase/autumn-2026-11-07/summary.json)
 and [autumn-2026-10-19](../../reports/timebase/autumn-2026-10-19/summary.json).
 
 ## An archive's own receipt clock (`pmdata.py`)
@@ -171,7 +171,7 @@ It answers two questions:
 - **Did Polymarket's stamps shift against that clock when the taker delay changed?** This is the change from 250 to 50 ms on Aug 17 at 11:00 UTC. The same hour on every other day serves as a placebo.
 - **When did the archive's own clock or capture misbehave?**
 
-The findings are in `reports/timebase/pmdata-aug2026/README.md`:
+The findings, with their data in `reports/timebase/pmdata-aug2026/`:
 - Polymarket's stamps moved by less than 0.1 ms across the switch.
 - The archive's clock left its usual level for about two hours twice, on Aug 14 and Aug 19, by up to −53 ms and +59 ms.
 - The archive missed most messages in seven stretches.

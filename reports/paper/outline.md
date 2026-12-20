@@ -1,6 +1,6 @@
 # The argument of the paper, section by section
 
-[paper.pdf](paper.pdf) rewrites [signal-and-delay.md](../btc-lead-lag/signal-and-delay.md) around one question: when the price of Bitcoin jumps on Binance, how long do Polymarket's five-minute quotes take to follow?
+[paper.pdf](paper.pdf) rewrites [signal-and-delay.md](https://github.com/uiuc-ie421-hft-tech-fall-2026/group_16/blob/4bd1ac36e873dd1eb19f01e6d566c056a09a738b/reports/btc-lead-lag/signal-and-delay.md) around one question: when the price of Bitcoin jumps on Binance, how long do Polymarket's five-minute quotes take to follow?
 
 | Section | Question it answers | Why the next section follows |
 | --- | --- | --- |

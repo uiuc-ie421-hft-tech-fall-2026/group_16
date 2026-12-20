@@ -12,6 +12,7 @@ from .provenance import DATASETS, digest, load, EVIDENCE, ROOT
 
 REVIEW = Path("reports/timing-review")
 SITE = REVIEW / "edition"
+PAPER = Path("reports/paper/paper.pdf")
 
 
 def check_autumn(r, baseline):
@@ -159,7 +160,6 @@ ASSETS = (
     "vendor/OrbitControls.js",
     "vendor/LICENSE-three.txt",
     "sensitivity.html",
-    "timing-review.pdf",
     "evidence.js",
     "signal-and-delay.pdf",
 )
@@ -185,7 +185,7 @@ def version_assets(site):
 
 def package_site(site, destination):
     """Pack only reviewed portable files. Never recurse into local settings or archives."""
-    if digest(site / "signal-and-delay.pdf") != digest(ROOT / "signal-and-delay.pdf"):
+    if digest(site / "signal-and-delay.pdf") != digest(PAPER):
         raise ValueError("Rebuild with --include-pdf before distributing the reader")
     with ZipFile(destination, "w") as archive:
         for name in ASSETS:
@@ -204,13 +204,12 @@ def refresh(site):
     site.mkdir(parents=True, exist_ok=True)
     if site.resolve() != SITE.resolve():
         for name in ASSETS:
-            if name not in ("evidence.js", "signal-and-delay.pdf", "timing-review.pdf"):
+            if name not in ("evidence.js", "signal-and-delay.pdf"):
                 (site / name).parent.mkdir(parents=True, exist_ok=True)
                 copyfile(SITE / name, site / name)
     payload = json.dumps(data, allow_nan=False, ensure_ascii=False, separators=(",", ":"))
     (site / "evidence.js").write_text("window.EVIDENCE = " + payload + ";\n")
-    copyfile(ROOT / "signal-and-delay.pdf", site / "signal-and-delay.pdf")
-    copyfile(REVIEW / "timing-review.pdf", site / "timing-review.pdf")
+    copyfile(PAPER, site / "signal-and-delay.pdf")
     reader_data.build(site)
     version_assets(site)
     terrain=site/"orderbook-3d.html"
@@ -234,7 +233,7 @@ def refresh(site):
 def main():
     parser=ArgumentParser(description=__doc__)
     parser.add_argument("--site", type=Path, default=SITE)
-    parser.add_argument("--include-pdf", action="store_true", help="Retained for compatibility. Both PDFs are always included.")
+    parser.add_argument("--include-pdf", action="store_true", help="Retained for compatibility. The final paper is always included.")
     parser.add_argument("--zip", type=Path, nargs="?", const=Path("Signal-and-Delay.zip"))
     args=parser.parse_args()
     site=refresh(args.site)

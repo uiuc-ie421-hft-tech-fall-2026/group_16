@@ -1,0 +1,1 @@
+{"schema":"settlement-v1","windows_s":[0,30,60],"periods":[{"from":"2026-08-08","to":"2026-08-14","rule_s":30,"contracts":1724,"disagree":{"0":182,"30":115,"60":179}},{"from":"2026-08-14","to":"2026-08-22","rule_s":60,"contracts":2265,"disagree":{"0":259,"30":188,"60":115}}]}

@@ -1,0 +1,164 @@
+{
+  "model": "receipt - venue stamp = clock offset (slow) + delay (>= 0); floor = low quantile per window",
+  "timebase": "offline receiver clock minus estimated common movement",
+  "replay": "Use raw recv_ns on a common continuous recorder clock. Equal receipts have no inferred cross-feed ordering. The centered drift and floor fits use future data.",
+  "assumptions": {
+    "receiver_site": null,
+    "receiver_clock_error_ms": null,
+    "propagation_index": 1.0,
+    "route_factor": 2.0,
+    "processing_ms": 10.0,
+    "window_s": 60.0,
+    "quantile": 0.01,
+    "min_count": 20,
+    "late_ms": 100.0,
+    "step_ms": 20.0,
+    "spike_ms": 5.0,
+    "dedrift": true
+  },
+  "start_utc": "2026-11-07T04:00:00+00:00",
+  "end_utc": "2026-11-07T06:00:00+00:00",
+  "windows": 120,
+  "feeds": {
+    "binance": {
+      "stamped": true,
+      "messages": 22151,
+      "distance_km": null,
+      "floor_delay_bounds_ms": [
+        0.0,
+        null
+      ],
+      "distinct_pairs": 22151,
+      "floor_ms": {
+        "median": 127.0,
+        "p5": 126.0,
+        "p95": 128.0,
+        "range": 2.0
+      },
+      "receiver_minus_venue_clock_ms": {
+        "lo": null,
+        "hi": 127.0,
+        "note": "median window; per-window values in windows.csv"
+      },
+      "venue_clock_minus_true_time_ms": {
+        "lo": null,
+        "hi": null
+      },
+      "excess_ms": {
+        "p50": 1.0,
+        "p90": 12.0,
+        "p99": 45.5,
+        "p99.9": 81.85,
+        "max": 94.0
+      },
+      "late_share": 0.0,
+      "stale_share": 0.0,
+      "out_of_sequence": 0,
+      "same_venue_stamp_as_previous": 4798,
+      "receipt_capped": 21,
+      "invalid_intervals": 0,
+      "floor_imputed": 0,
+      "late_share_of_fresh": 0.0,
+      "suspect_share": 0.0,
+      "burst_windows": 0,
+      "despiked_windows": 0,
+      "inconsistent_share": 0.0,
+      "event_ns": "upper endpoint only"
+    },
+    "polymarket": {
+      "stamped": true,
+      "messages": 1831746,
+      "distance_km": null,
+      "floor_delay_bounds_ms": [
+        0.0,
+        null
+      ],
+      "distinct_pairs": 1831746,
+      "floor_ms": {
+        "median": 10.0,
+        "p5": 9.0,
+        "p95": 11.0,
+        "range": 2.0
+      },
+      "receiver_minus_venue_clock_ms": {
+        "lo": null,
+        "hi": 10.0,
+        "note": "median window; per-window values in windows.csv"
+      },
+      "venue_clock_minus_true_time_ms": {
+        "lo": null,
+        "hi": null
+      },
+      "excess_ms": {
+        "p50": 1.0,
+        "p90": 4.0,
+        "p99": 91.0,
+        "p99.9": 576.255,
+        "max": 1556.0
+      },
+      "late_share": 0.009,
+      "stale_share": 0.0,
+      "out_of_sequence": 0,
+      "same_venue_stamp_as_previous": 173143,
+      "receipt_capped": 8228,
+      "invalid_intervals": 0,
+      "floor_imputed": 0,
+      "late_share_of_fresh": 0.009,
+      "suspect_share": 0.0,
+      "burst_windows": 0,
+      "despiked_windows": 0,
+      "inconsistent_share": 0.0,
+      "event_ns": "upper endpoint only"
+    }
+  },
+  "pairs": {
+    "polymarket clock - binance clock": {
+      "floor_difference_ms": {
+        "median": 117.0,
+        "p5": 116.0,
+        "p95": 118.0
+      },
+      "stability_p5_p95_ms": 2.0,
+      "range_ms": 2.0,
+      "clock_offset_ms": {
+        "lo": null,
+        "hi": null
+      },
+      "scope": "Componentwise median offsets over consistent windows. Use the local window bounds for timestamp comparisons."
+    }
+  },
+  "receiver": {
+    "basis": "common movement of 2 stamped feeds",
+    "drift_range_ms": 2.0,
+    "drift_p5_p95_ms": [
+      -1.0,
+      1.0
+    ],
+    "slope_ms_per_hour": 0.968,
+    "largest_change_between_windows_ms": 1.0,
+    "steps": [],
+    "clock_minus_true_time_ms": {
+      "lo": null,
+      "hi": null
+    },
+    "inconsistent_windows": 0
+  },
+  "inputs": {
+    "source": "recorder",
+    "day": "2026-11-07",
+    "first_hour_utc": 4.0,
+    "hours": 2.0,
+    "feeds": {
+      "binance": {
+        "rows": 57656,
+        "messages": 22151,
+        "rule": "distinct (receipt, venue stamp) pairs, both in whole ms"
+      },
+      "polymarket": {
+        "rows": 2243824,
+        "messages": 1831746,
+        "rule": "distinct (receipt, venue stamp) pairs, both in whole ms"
+      }
+    }
+  }
+}

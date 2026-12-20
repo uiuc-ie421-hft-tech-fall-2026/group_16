@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050506">
+<meta name="description" content="Replay Polymarket’s Bitcoin order books and see how clock errors, a rule change and a slower feed alter the evidence that one market follows another. An IE 421 research study.">
+<title>Signal &amp; Delay · Bitcoin and Polymarket</title>
+<script>
+// A script or the stylesheet sometimes fails to arrive from a busy server. Reload, at most twice, then say so.
+(()=>{
+  const key="signal-delay-reloads";let failed=false;
+  addEventListener("error",e=>{
+    if(failed||!e.target.matches?.("script,link[rel=stylesheet]"))return;
+    failed=true;
+    try{const n=+sessionStorage.getItem(key);if(n<2){sessionStorage.setItem(key,n+1);location.reload()}}catch{}
+  },true);
+  addEventListener("load",()=>{
+    if(failed)document.querySelector("#view").innerHTML='<p class="loading">The study could not load. Reload the page, reopen the complete folder, or use the paper.</p>';
+    else try{sessionStorage.removeItem(key)}catch{}
+  });
+})();
+</script>
+<link rel="icon" href="icon.svg?v=d2899bf487ae" type="image/svg+xml">
+<link rel="stylesheet" href="style.css?v=aee1cea2d39e">
+<script defer src="evidence.js?v=c7a2febbe65d"></script>
+<script defer src="app.js?v=17f5892743db"></script>
+<script defer src="replay.js?v=702e82c6b52f"></script>
+<script defer src="study.js?v=bf409be5e95e"></script>
+<script defer src="delay.js?v=921000aa555f"></script>
+<script defer src="clocks.js?v=583abf32c842"></script>
+<script defer src="checks.js?v=99adcb6f8ab0"></script>
+<script defer src="forecast.js?v=59365cb67ba0"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to study</a>
+<header><div class="navwrap">
+<a class="brand" href="#replay"><svg width="35" height="35" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none" stroke-width="4.6" stroke-linecap="round"><path d="M3 20h5l5-12 8 24 5-14h10" stroke="#e8622f"/><path d="M4 28h5m18-17h8" stroke="#fff"/></svg>Signal &amp; Delay</a>
+<nav aria-label="Study sections"><a href="#replay" aria-label="Replay" data-short="Replay"><span>Replay</span></a><a href="#delay" aria-label="Delay change" data-short="Delay"><span>Delay change</span></a><a href="#clocks" aria-label="Clock audit" data-short="Clocks"><span>Clock audit</span></a><a href="#stress" aria-label="Noise tests" data-short="Noise"><span>Noise tests</span></a><a href="#checks" aria-label="Controls" data-short="Checks"><span>Controls</span></a><a href="#forecasts" aria-label="Forecasts" data-short="Forecast"><span>Forecasts</span></a><a href="#research" aria-label="Research" data-short="Research"><span>Research</span></a></nav>
+<div class="navend">
+<button type="button" class="finder" id="openSearch" aria-label="Find a market or experiment" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.25"/><path d="m16 16 5 5"/></svg><span>Find market or test</span><kbd>⌘ K</kbd></button>
+<a class="paper" href="signal-and-delay.pdf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5ZM14 3v5h5M9 12h6M9 16h5"/></svg>Paper</a>
+</div>
+</div></header>
+<main id="main" tabindex="-1">
+<div id="view"><p class="loading">Loading the study…</p><noscript>Enable JavaScript to explore this offline research display, or open the <a href="signal-and-delay.pdf">paper</a>.</noscript></div>
+</main>
+<footer><span>Signal &amp; Delay <b> / </b> IE 421 <b> / </b> December 2026</span><span><a href="sensitivity.html">Sensitivity tests</a> · <a href="timing-review.pdf">Scientific review</a></span><a href="#research">Data &amp; methods</a></footer>
+<dialog id="searchBox" aria-labelledby="findLabel"><div class="dialoghead"><h2 id="findLabel">Find a market or experiment</h2><button type="button" id="dismiss" aria-label="Close search">×</button></div><input type="search" id="query" placeholder="Market, UTC time, clock, delay…" autocomplete="off" aria-label="Find a market or experiment"><div id="results"></div></dialog>
+</body>
+</html>

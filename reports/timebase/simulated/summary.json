@@ -1,0 +1,168 @@
+{
+  "model": "receipt - venue stamp = clock offset (slow) + delay (>= 0); floor = low quantile per window",
+  "timebase": "offline receiver clock minus estimated common movement",
+  "replay": "Use raw recv_ns on a common continuous recorder clock. Equal receipts have no inferred cross-feed ordering. The centered drift and floor fits use future data.",
+  "assumptions": {
+    "receiver_site": [
+      40.11,
+      -88.24
+    ],
+    "receiver_clock_error_ms": null,
+    "propagation_index": 1.0,
+    "route_factor": 2.0,
+    "processing_ms": 10.0,
+    "window_s": 60.0,
+    "quantile": 0.01,
+    "min_count": 20,
+    "late_ms": 100.0,
+    "step_ms": 20.0,
+    "spike_ms": 5.0,
+    "dedrift": true
+  },
+  "start_utc": "2027-01-01T00:00:00+00:00",
+  "end_utc": "2027-01-01T02:01:00+00:00",
+  "windows": 121,
+  "feeds": {
+    "binance": {
+      "stamped": true,
+      "messages": 215706,
+      "distance_km": 10261.464,
+      "floor_delay_bounds_ms": [
+        34.229,
+        110.632
+      ],
+      "distinct_pairs": 215706,
+      "floor_ms": {
+        "median": 99.916,
+        "p5": 75.457,
+        "p95": 136.868,
+        "range": 65.898
+      },
+      "receiver_minus_venue_clock_ms": {
+        "lo": -28.793,
+        "hi": 83.765,
+        "note": "median window; per-window values in windows.csv"
+      },
+      "venue_clock_minus_true_time_ms": {
+        "lo": null,
+        "hi": null
+      },
+      "excess_ms": {
+        "p50": 3.474,
+        "p90": 71.078,
+        "p99": 1653.393,
+        "p99.9": 11692.966,
+        "max": 19075.04
+      },
+      "late_share": 0.085,
+      "stale_share": 0.003,
+      "out_of_sequence": 635,
+      "same_venue_stamp_as_previous": 0,
+      "receipt_capped": 2463,
+      "invalid_intervals": 22,
+      "floor_imputed": 4,
+      "late_share_of_fresh": 0.085,
+      "suspect_share": 0.0,
+      "burst_windows": 17,
+      "despiked_windows": 0,
+      "inconsistent_share": 0.0,
+      "event_ns": "midpoint of feasible bounds"
+    },
+    "polymarket": {
+      "stamped": true,
+      "messages": 107458,
+      "distance_km": 6523.782,
+      "floor_delay_bounds_ms": [
+        21.761,
+        73.977
+      ],
+      "distinct_pairs": 107458,
+      "floor_ms": {
+        "median": 70.273,
+        "p5": 45.767,
+        "p95": 107.484,
+        "range": 66.07
+      },
+      "receiver_minus_venue_clock_ms": {
+        "lo": -21.755,
+        "hi": 66.562,
+        "note": "median window; per-window values in windows.csv"
+      },
+      "venue_clock_minus_true_time_ms": {
+        "lo": null,
+        "hi": null
+      },
+      "excess_ms": {
+        "p50": 3.147,
+        "p90": 46.213,
+        "p99": 995.129,
+        "p99.9": 9003.551,
+        "max": 12530.002
+      },
+      "late_share": 0.069,
+      "stale_share": 0.001,
+      "out_of_sequence": 136,
+      "same_venue_stamp_as_previous": 0,
+      "receipt_capped": 1245,
+      "invalid_intervals": 11,
+      "floor_imputed": 2,
+      "late_share_of_fresh": 0.069,
+      "suspect_share": 0.0,
+      "burst_windows": 14,
+      "despiked_windows": 1,
+      "inconsistent_share": 0.0,
+      "event_ns": "midpoint of feasible bounds"
+    },
+    "coinbase": {
+      "stamped": false,
+      "messages": 57751,
+      "distance_km": 928.427,
+      "floor_delay_bounds_ms": [
+        3.097,
+        19.105
+      ],
+      "event_ns": "upper bound: receipt minus the lower bound on the delay"
+    }
+  },
+  "pairs": {
+    "polymarket clock - binance clock": {
+      "floor_difference_ms": {
+        "median": 29.728,
+        "p5": 29.564,
+        "p95": 29.888
+      },
+      "stability_p5_p95_ms": 0.325,
+      "range_ms": 1.819,
+      "clock_offset_ms": {
+        "lo": -59.143,
+        "hi": 69.478
+      },
+      "scope": "Componentwise median offsets over consistent windows. Use the local window bounds for timestamp comparisons."
+    }
+  },
+  "receiver": {
+    "basis": "common movement of 2 stamped feeds",
+    "drift_range_ms": 65.984,
+    "drift_p5_p95_ms": [
+      -24.488,
+      37.082
+    ],
+    "slope_ms_per_hour": 34.756,
+    "largest_change_between_windows_ms": 40.04,
+    "steps": [
+      {
+        "at_utc": "2027-01-01T01:00:00+00:00",
+        "size_ms": 40.0
+      }
+    ],
+    "clock_minus_true_time_ms": {
+      "lo": null,
+      "hi": null
+    },
+    "inconsistent_windows": 0
+  },
+  "inputs": {
+    "source": "simulate",
+    "scenario": "Scenario(venues=(Venue(name='binance', site='Tokyo', rate_hz=30, clock_ms=3.0, route_factor=1.6, processing_ms=2.0, stamped=True), Venue(name='polymarket', site='London', rate_hz=15, clock_ms=-2.0, route_factor=1.4, processing_ms=3.0, stamped=True), Venue(name='coinbase', site='N. Virginia', rate_hz=8, clock_ms=0.0, route_factor=1.3, processing_ms=1.0, stamped=False)), receiver_site='Champaign', hours=2.0, seed=0, receiver_rate_ms_per_hour=10.0, receiver_walk_ms=1.0, receiver_steps=((1.0, 40.0),), jitter_ms=3.0, tail_share=0.05, tail_scale_ms=30.0, bursts_per_hour=3.0, burst_seconds=(5.0, 90.0), burst_ms=(150.0, 1500.0), bad_stamp_share=0.0001, bad_stamp_ms=(200.0, 2000.0))"
+  }
+}

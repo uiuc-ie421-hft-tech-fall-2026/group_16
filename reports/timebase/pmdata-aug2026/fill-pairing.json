@@ -1,0 +1,327 @@
+{
+ "method": "reports/timebase/pmdata-aug2026/fill-pairing.md (recorded before scoring)",
+ "days": [
+  "2026-08-09",
+  "2026-08-12",
+  "2026-08-16",
+  "2026-08-20"
+ ],
+ "guard_minutes": 15,
+ "window_ms": 1000,
+ "shifts_s": [
+  -10,
+  -5,
+  -3,
+  -2,
+  2,
+  3,
+  5,
+  10
+ ],
+ "c5_check": {
+  "trades": 1833308,
+  "paired": 906650,
+  "paired_share": 0.4945,
+  "stamp_gap_p50_ms": -95.0,
+  "receipt_gap_p50_ms": 103.41,
+  "identical_to_fills_every_day": true
+ },
+ "candidates_per_trade": {
+  "none": 0.5055,
+  "one": 0.2887,
+  "two": 0.0568,
+  "three_or_more": 0.149
+ },
+ "reuse": {
+  "paired_trades_whose_change_another_trade_chose": 0.1192
+ },
+ "pairs": {
+  "all": {
+   "pairs": 906650,
+   "share_of_trades": 0.4945,
+   "stamp_gap_ms": {
+    "p5": -201.0,
+    "p25": -159.0,
+    "p50": -95.0,
+    "p75": -60.0,
+    "p95": 29.0
+   },
+   "receipt_gap_ms": {
+    "p5": -21.183,
+    "p25": 65.869,
+    "p50": 103.41,
+    "p75": 165.214,
+    "p95": 215.397
+   }
+  },
+  "expected_side": {
+   "pairs": 861809,
+   "share_of_trades": 0.4701,
+   "stamp_gap_ms": {
+    "p5": -202.0,
+    "p25": -161.0,
+    "p50": -99.0,
+    "p75": -66.0,
+    "p95": 1.0
+   },
+   "receipt_gap_ms": {
+    "p5": 2.984,
+    "p25": 71.463,
+    "p50": 107.152,
+    "p75": 167.308,
+    "p95": 216.725
+   }
+  },
+  "one_to_one": {
+   "pairs": 521736,
+   "share_of_trades": 0.2846,
+   "stamp_gap_ms": {
+    "p5": -207.0,
+    "p25": -168.0,
+    "p50": -110.0,
+    "p75": -76.0,
+    "p95": -31.0
+   },
+   "receipt_gap_ms": {
+    "p5": 37.228,
+    "p25": 82.611,
+    "p50": 118.414,
+    "p75": 174.551,
+    "p95": 227.269
+   }
+  },
+  "strict": {
+   "pairs": 519483,
+   "share_of_trades": 0.2834,
+   "stamp_gap_ms": {
+    "p5": -206.0,
+    "p25": -168.0,
+    "p50": -111.0,
+    "p75": -76.0,
+    "p95": -32.0
+   },
+   "receipt_gap_ms": {
+    "p5": 38.387,
+    "p25": 82.877,
+    "p50": 118.63,
+    "p75": 174.588,
+    "p95": 226.655
+   }
+  }
+ },
+ "book_side": {
+  "real": {
+   "yes buy": {
+    "pairs": 348426,
+    "expected_side": 0.9387
+   },
+   "yes sell": {
+    "pairs": 118523,
+    "expected_side": 0.9848
+   },
+   "no buy": {
+    "pairs": 337356,
+    "expected_side": 0.9393
+   },
+   "no sell": {
+    "pairs": 102345,
+    "expected_side": 0.9883
+   },
+   "all": {
+    "pairs": 906650,
+    "expected_side": 0.9505
+   }
+  },
+  "shifted_pooled": {
+   "yes buy": {
+    "pairs": 774880,
+    "expected_side": 0.5891
+   },
+   "yes sell": {
+    "pairs": 90212,
+    "expected_side": 0.6047
+   },
+   "no buy": {
+    "pairs": 739326,
+    "expected_side": 0.5902
+   },
+   "no sell": {
+    "pairs": 72697,
+    "expected_side": 0.6182
+   },
+   "all": {
+    "pairs": 1677115,
+    "expected_side": 0.5917
+   }
+  }
+ },
+ "shifted": {
+  "-10": {
+   "all_share": 0.0862,
+   "one_to_one_share": 0.0238,
+   "strict_share": 0.0144,
+   "expected_side_share": 0.0538,
+   "stamp_gap_ms": {
+    "p5": -815.0,
+    "p50": 3.0,
+    "p95": 828.0
+   },
+   "expected_side_of_pairs": 0.624
+  },
+  "-5": {
+   "all_share": 0.1022,
+   "one_to_one_share": 0.0273,
+   "strict_share": 0.0176,
+   "expected_side_share": 0.0665,
+   "stamp_gap_ms": {
+    "p5": -803.0,
+    "p50": 11.0,
+    "p95": 839.0
+   },
+   "expected_side_of_pairs": 0.6511
+  },
+  "-3": {
+   "all_share": 0.1167,
+   "one_to_one_share": 0.0302,
+   "strict_share": 0.0206,
+   "expected_side_share": 0.0796,
+   "stamp_gap_ms": {
+    "p5": -788.0,
+    "p50": 22.0,
+    "p95": 853.0
+   },
+   "expected_side_of_pairs": 0.6819
+  },
+  "-2": {
+   "all_share": 0.132,
+   "one_to_one_share": 0.034,
+   "strict_share": 0.0244,
+   "expected_side_share": 0.0936,
+   "stamp_gap_ms": {
+    "p5": -765.0,
+    "p50": 37.0,
+    "p95": 864.0
+   },
+   "expected_side_of_pairs": 0.7089
+  },
+  "+2": {
+   "all_share": 0.1426,
+   "one_to_one_share": 0.032,
+   "strict_share": 0.0181,
+   "expected_side_share": 0.0773,
+   "stamp_gap_ms": {
+    "p5": -841.0,
+    "p50": -29.0,
+    "p95": 759.0
+   },
+   "expected_side_of_pairs": 0.542
+  },
+  "+3": {
+   "all_share": 0.129,
+   "one_to_one_share": 0.0299,
+   "strict_share": 0.0162,
+   "expected_side_share": 0.0676,
+   "stamp_gap_ms": {
+    "p5": -834.0,
+    "p50": -21.0,
+    "p95": 787.0
+   },
+   "expected_side_of_pairs": 0.5241
+  },
+  "+5": {
+   "all_share": 0.113,
+   "one_to_one_share": 0.0278,
+   "strict_share": 0.0144,
+   "expected_side_share": 0.0573,
+   "stamp_gap_ms": {
+    "p5": -828.0,
+    "p50": -14.0,
+    "p95": 801.0
+   },
+   "expected_side_of_pairs": 0.5069
+  },
+  "+10": {
+   "all_share": 0.093,
+   "one_to_one_share": 0.0251,
+   "strict_share": 0.0125,
+   "expected_side_share": 0.0456,
+   "stamp_gap_ms": {
+    "p5": -829.0,
+    "p50": -7.0,
+    "p95": 817.0
+   },
+   "expected_side_of_pairs": 0.49
+  }
+ },
+ "chance": {
+  "mean_share_over_shifts": {
+   "all": 0.1144,
+   "one_to_one": 0.0288,
+   "strict": 0.0173,
+   "expected_side": 0.0677
+  },
+  "real_share": {
+   "all": 0.4945,
+   "one_to_one": 0.2846,
+   "strict": 0.2834,
+   "expected_side": 0.4701
+  },
+  "contamination_benchmark": {
+   "all": 0.2312,
+   "one_to_one": 0.1011,
+   "strict": 0.0609,
+   "expected_side": 0.1439
+  },
+  "note": "shifted share / observed share. A benchmark, not a bound (R18): book activity clusters around trades and the price can move away after a shift, so chance hits can be more frequent at the true time; a true candidate can also turn a chance unique pair into a non-unique one. Shifts can also leave a five-minute market's life."
+ },
+ "excess": {
+  "bin_ms": 10,
+  "real_pairs": 906650,
+  "chance_pairs": 209639.4,
+  "real_binned_median_ms": -94.6,
+  "excess_median_ms": -97.0,
+  "excess_share_in_-300_to_0_ms": 0.9486
+ },
+ "reading": {
+  "figures_stand": false,
+  "call_pairing_approximate": false,
+  "one_to_one_stamp_gap_p50_ms": -110.0,
+  "one_to_one_receipt_gap_p50_ms": 118.414,
+  "rule": "figures stand if the one-to-one medians and the excess median are within 10 ms of C5's; call the pairing approximate if the contamination benchmark exceeds 25%; never call the matched change the trade's own fill"
+ },
+ "by_day": {
+  "2026-08-09": {
+   "trades": 406705,
+   "reproduces_c5": true,
+   "paired_share": 0.4341,
+   "chance_share": 0.0811,
+   "one_to_one_share": 0.2679,
+   "one_to_one_stamp_gap_p50_ms": -86.0
+  },
+  "2026-08-12": {
+   "trades": 449449,
+   "reproduces_c5": true,
+   "paired_share": 0.5138,
+   "chance_share": 0.1064,
+   "one_to_one_share": 0.2992,
+   "one_to_one_stamp_gap_p50_ms": -161.0
+  },
+  "2026-08-16": {
+   "trades": 375844,
+   "reproduces_c5": true,
+   "paired_share": 0.4452,
+   "chance_share": 0.094,
+   "one_to_one_share": 0.2656,
+   "one_to_one_stamp_gap_p50_ms": -110.0
+  },
+  "2026-08-20": {
+   "trades": 601310,
+   "reproduces_c5": true,
+   "paired_share": 0.5519,
+   "chance_share": 0.1555,
+   "one_to_one_share": 0.2969,
+   "one_to_one_stamp_gap_p50_ms": -104.0
+  }
+ },
+ "clock_basis": "stamp gaps: Polymarket stamp minus Polymarket stamp; receipt gaps: PMData receipt minus PMData receipt. Neither is a latency."
+}

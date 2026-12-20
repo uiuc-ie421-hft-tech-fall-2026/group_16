@@ -1,0 +1,3 @@
+# Preserve the original bytes of the research evidence and hashed analysis code.
+reports/** -text
+tools/** -text

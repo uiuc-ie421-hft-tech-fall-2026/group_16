@@ -1,0 +1,381 @@
+{
+ "days": [
+  "2026-08-09",
+  "2026-08-12",
+  "2026-08-16",
+  "2026-08-20"
+ ],
+ "guard_minutes": 15,
+ "seed": 421,
+ "minutes": 5637,
+ "trades_per_minute": {
+  "p5": 89.8,
+  "p50": 290.0,
+  "p95": 682.2
+ },
+ "changes_per_minute": {
+  "p5": 8542.0,
+  "p50": 19663.0,
+  "p95": 44104.0
+ },
+ "floor_gap_ms": {
+  "p5": 2.006,
+  "p50": 2.738,
+  "p95": 3.262
+ },
+ "matched_floor_gap_ms": {
+  "p5": 2.005,
+  "p50": 2.732,
+  "p95": 3.253
+ },
+ "quantile_gap_ms": {
+  "q01": {
+   "p5": 2.006,
+   "p50": 2.738,
+   "p95": 3.262
+  },
+  "q05": {
+   "p5": 2.285,
+   "p50": 3.056,
+   "p95": 3.53
+  },
+  "q10": {
+   "p5": 2.46,
+   "p50": 3.249,
+   "p95": 3.729
+  },
+  "q25": {
+   "p5": 2.799,
+   "p50": 3.607,
+   "p95": 4.144
+  },
+  "q50": {
+   "p5": 3.356,
+   "p50": 4.211,
+   "p95": 5.149
+  }
+ },
+ "by_activity": [
+  {
+   "trades_per_minute": "20–224",
+   "minutes": 1881,
+   "floor_gap_ms": 2.702,
+   "matched_floor_gap_ms": 2.692
+  },
+  {
+   "trades_per_minute": "224–368",
+   "minutes": 1879,
+   "floor_gap_ms": 2.738,
+   "matched_floor_gap_ms": 2.732
+  },
+  {
+   "trades_per_minute": "368–1982",
+   "minutes": 1877,
+   "floor_gap_ms": 2.758,
+   "matched_floor_gap_ms": 2.753
+  }
+ ],
+ "fills": {
+  "trades": 1833308,
+  "paired": 906650,
+  "paired_share": 0.4945,
+  "change_minus_trade_stamp_ms": {
+   "p5": -201.0,
+   "p25": -159.0,
+   "p50": -95.0,
+   "p75": -60.0,
+   "p95": 29.0
+  },
+  "trade_minus_change_receipt_ms": {
+   "p5": -21.183,
+   "p25": 65.869,
+   "p50": 103.41,
+   "p75": 165.214,
+   "p95": 215.397
+  },
+  "change_stamped_first": 0.9129,
+  "stamp_histogram_ms": {
+   "[-1000, -300)": 7197,
+   "[-300, -200)": 39283,
+   "[-200, -150)": 201359,
+   "[-150, -100)": 178729,
+   "[-100, -60)": 251772,
+   "[-60, -40)": 51876,
+   "[-40, -20)": 65863,
+   "[-20, -2)": 22922,
+   "[-2, 2)": 18848,
+   "[2, 20)": 16767,
+   "[20, 100)": 37318,
+   "[100, 1000)": 14716
+  },
+  "within_1ms": {
+   "pairs": 17403,
+   "trade_minus_change_receipt_ms": {
+    "p5": 1.437,
+    "p25": 3.045,
+    "p50": 4.212,
+    "p75": 6.818,
+    "p95": 31.628
+   }
+  },
+  "note": "each trade paired with the change that shrank its price level by exactly the trade's size, nearest in stamp within 1 s; stamp gap < 0: the book change is stamped before the trade; receipt gap > 0: the trade message arrived after the change"
+ },
+ "same_stamp_control": {
+  "trade_messages": 1833308,
+  "by_stamp_offset_ms": {
+   "-5": {
+    "share_of_trades": 0.3676,
+    "trade_minus_change_receipt_ms": {
+     "p1": 0.295,
+     "p5": 5.181,
+     "p25": 8.043,
+     "p50": 9.328,
+     "p75": 12.678,
+     "p95": 38.681,
+     "p99": 82.986
+    },
+    "trade_arrives_later": 0.9984,
+    "same_receipt": 0.0
+   },
+   "-4": {
+    "share_of_trades": 0.3692,
+    "trade_minus_change_receipt_ms": {
+     "p1": 0.24,
+     "p5": 4.182,
+     "p25": 7.051,
+     "p50": 8.327,
+     "p75": 11.631,
+     "p95": 37.648,
+     "p99": 81.835
+    },
+    "trade_arrives_later": 0.9982,
+    "same_receipt": 0.0
+   },
+   "-3": {
+    "share_of_trades": 0.3663,
+    "trade_minus_change_receipt_ms": {
+     "p1": 0.189,
+     "p5": 3.252,
+     "p25": 6.048,
+     "p50": 7.319,
+     "p75": 10.55,
+     "p95": 36.533,
+     "p99": 80.9
+    },
+    "trade_arrives_later": 0.9981,
+    "same_receipt": 0.0
+   },
+   "-2": {
+    "share_of_trades": 0.3703,
+    "trade_minus_change_receipt_ms": {
+     "p1": 0.145,
+     "p5": 2.375,
+     "p25": 5.046,
+     "p50": 6.309,
+     "p75": 9.484,
+     "p95": 35.456,
+     "p99": 79.392
+    },
+    "trade_arrives_later": 0.9978,
+    "same_receipt": 0.0
+   },
+   "-1": {
+    "share_of_trades": 0.3878,
+    "trade_minus_change_receipt_ms": {
+     "p1": 0.109,
+     "p5": 1.526,
+     "p25": 4.04,
+     "p50": 5.286,
+     "p75": 8.407,
+     "p95": 34.355,
+     "p99": 78.427
+    },
+    "trade_arrives_later": 0.9976,
+    "same_receipt": 0.0
+   },
+   "0": {
+    "share_of_trades": 0.3783,
+    "trade_minus_change_receipt_ms": {
+     "p1": 0.066,
+     "p5": 0.54,
+     "p25": 3.06,
+     "p50": 4.298,
+     "p75": 7.378,
+     "p95": 33.262,
+     "p99": 76.76
+    },
+    "trade_arrives_later": 0.9969,
+    "same_receipt": 0.0
+   },
+   "1": {
+    "share_of_trades": 0.368,
+    "trade_minus_change_receipt_ms": {
+     "p1": 0.025,
+     "p5": 0.136,
+     "p25": 2.059,
+     "p50": 3.287,
+     "p75": 6.3,
+     "p95": 32.332,
+     "p99": 76.278
+    },
+    "trade_arrives_later": 0.9943,
+    "same_receipt": 0.0
+   },
+   "2": {
+    "share_of_trades": 0.3645,
+    "trade_minus_change_receipt_ms": {
+     "p1": -0.821,
+     "p5": 0.022,
+     "p25": 1.019,
+     "p50": 2.265,
+     "p75": 5.186,
+     "p95": 31.154,
+     "p99": 75.061
+    },
+    "trade_arrives_later": 0.9649,
+    "same_receipt": 0.0
+   },
+   "3": {
+    "share_of_trades": 0.3687,
+    "trade_minus_change_receipt_ms": {
+     "p1": -2.202,
+     "p5": -0.945,
+     "p25": 0.031,
+     "p50": 1.19,
+     "p75": 4.064,
+     "p95": 30.187,
+     "p99": 74.201
+    },
+    "trade_arrives_later": 0.818,
+    "same_receipt": 0.0
+   },
+   "4": {
+    "share_of_trades": 0.3722,
+    "trade_minus_change_receipt_ms": {
+     "p1": -3.712,
+     "p5": -2.07,
+     "p25": -0.619,
+     "p50": 0.03,
+     "p75": 2.887,
+     "p95": 29.118,
+     "p99": 72.633
+    },
+    "trade_arrives_later": 0.5573,
+    "same_receipt": 0.0
+   },
+   "5": {
+    "share_of_trades": 0.3727,
+    "trade_minus_change_receipt_ms": {
+     "p1": -5.45,
+     "p5": -3.178,
+     "p25": -1.681,
+     "p50": -0.345,
+     "p75": 1.734,
+     "p95": 28.076,
+     "p99": 72.023
+    },
+    "trade_arrives_later": 0.366,
+    "same_receipt": 0.0
+   }
+  },
+  "note": "any price change in the same market stamped k ms after the trade. The share matched is about the same for every k, so a shared stamp alone does not identify the trade's own book change"
+ },
+ "by_day": {
+  "2026-08-09": {
+   "fills": {
+    "paired_share": 0.4341,
+    "change_minus_trade_stamp_ms": {
+     "p5": -186.0,
+     "p25": -109.0,
+     "p50": -79.0,
+     "p75": -55.0,
+     "p95": 5.0
+    },
+    "trade_minus_change_receipt_ms": {
+     "p5": 1.261,
+     "p25": 62.508,
+     "p50": 87.405,
+     "p75": 118.906,
+     "p95": 198.028
+    }
+   },
+   "minutes": 1410,
+   "floor_gap_ms": 2.8,
+   "matched_gap_ms": 2.796,
+   "same_stamp_share": 0.2901,
+   "same_stamp_trade_later_ms": 4.226
+  },
+  "2026-08-12": {
+   "fills": {
+    "paired_share": 0.5138,
+    "change_minus_trade_stamp_ms": {
+     "p5": -212.0,
+     "p25": -174.0,
+     "p50": -134.0,
+     "p75": -78.0,
+     "p95": 39.0
+    },
+    "trade_minus_change_receipt_ms": {
+     "p5": -30.527,
+     "p25": 84.896,
+     "p50": 142.88,
+     "p75": 182.369,
+     "p95": 240.425
+    }
+   },
+   "minutes": 1410,
+   "floor_gap_ms": 2.812,
+   "matched_gap_ms": 2.808,
+   "same_stamp_share": 0.3546,
+   "same_stamp_trade_later_ms": 4.275
+  },
+  "2026-08-16": {
+   "fills": {
+    "paired_share": 0.4452,
+    "change_minus_trade_stamp_ms": {
+     "p5": -200.0,
+     "p25": -158.0,
+     "p50": -96.0,
+     "p75": -65.0,
+     "p95": 19.0
+    },
+    "trade_minus_change_receipt_ms": {
+     "p5": -12.235,
+     "p25": 70.199,
+     "p50": 104.476,
+     "p75": 164.782,
+     "p95": 213.77
+    }
+   },
+   "minutes": 1410,
+   "floor_gap_ms": 2.509,
+   "matched_gap_ms": 2.505,
+   "same_stamp_share": 0.3232,
+   "same_stamp_trade_later_ms": 4.095
+  },
+  "2026-08-20": {
+   "fills": {
+    "paired_share": 0.5519,
+    "change_minus_trade_stamp_ms": {
+     "p5": -198.0,
+     "p25": -140.0,
+     "p50": -86.0,
+     "p75": -49.0,
+     "p95": 40.0
+    },
+    "trade_minus_change_receipt_ms": {
+     "p5": -31.226,
+     "p25": 54.552,
+     "p50": 93.915,
+     "p75": 148.175,
+     "p95": 210.497
+    }
+   },
+   "minutes": 1407,
+   "floor_gap_ms": 2.742,
+   "matched_gap_ms": 2.734,
+   "same_stamp_share": 0.4901,
+   "same_stamp_trade_later_ms": 4.443
+  }
+ }
+}

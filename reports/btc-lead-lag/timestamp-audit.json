@@ -1,0 +1,334 @@
+{
+  "archive_release": "f846bf0a142e3697b463b28f327542d315ea0d7f",
+  "daily_raw_partition_rows": {
+    "2026-08-14": {
+      "l2": 33314975,
+      "trades": 434323,
+      "chainlink_streams_twap60s": 82494
+    },
+    "2026-08-15": {
+      "l2": 25686940,
+      "trades": 369207,
+      "chainlink_streams_twap60s": 82306
+    },
+    "2026-08-16": {
+      "l2": 28419344,
+      "trades": 384518,
+      "chainlink_streams_twap60s": 82528
+    },
+    "2026-08-17": {
+      "l2": 33784043,
+      "trades": 481832,
+      "chainlink_streams_twap60s": 82072
+    },
+    "2026-08-18": {
+      "l2": 32102564,
+      "trades": 491637,
+      "chainlink_streams_twap60s": 81763
+    },
+    "2026-08-19": {
+      "l2": 33966994,
+      "trades": 553038,
+      "chainlink_streams_twap60s": 81600
+    },
+    "2026-08-20": {
+      "l2": 44630223,
+      "trades": 614135,
+      "chainlink_streams_twap60s": 81683
+    },
+    "2026-08-21": {
+      "l2": 49664958,
+      "trades": 662100,
+      "chainlink_streams_twap60s": 81354
+    }
+  },
+  "focal_inputs_match_manifest_sha256": {
+    "markets.parquet": true,
+    "l2-2026-08-20.parquet": true,
+    "trades-2026-08-20.parquet": true,
+    "chainlink_streams_twap60s-2026-08-20.parquet": true,
+    "BTCUSDT-aggTrades-2026-08-20.zip": true
+  },
+  "episode": {
+    "market": "btc-updown-5m-1787220600",
+    "start_utc": "2026-08-20T10:10:00+00:00",
+    "end_utc": "2026-08-20T10:15:00+00:00",
+    "trigger": {
+      "clock": "derived_binance_trade_grid",
+      "ts_us": 1787220609650000,
+      "utc": "2026-08-20T10:10:09.650000+00:00",
+      "grid_step_us": 50000,
+      "lookback_us": 100000,
+      "bps": -2.127648916993087,
+      "inputs": [
+        {
+          "agg_trade_id": "4036759477",
+          "price": "71824.00000000",
+          "quantity": "0.00025000",
+          "first_trade_id": "6586720779",
+          "last_trade_id": "6586720779",
+          "trade_time_us": 1787220609518738,
+          "buyer_is_maker": "True",
+          "best_match": "True",
+          "clock": "binance_trade",
+          "trade_time_utc": "2026-08-20T10:10:09.518738+00:00",
+          "grid_us": 1787220609550000,
+          "grid_utc": "2026-08-20T10:10:09.550000+00:00",
+          "trade_age_us": 31262
+        },
+        {
+          "agg_trade_id": "4036759582",
+          "price": "71808.72000000",
+          "quantity": "0.00008000",
+          "first_trade_id": "6586720965",
+          "last_trade_id": "6586720965",
+          "trade_time_us": 1787220609643098,
+          "buyer_is_maker": "True",
+          "best_match": "True",
+          "clock": "binance_trade",
+          "trade_time_utc": "2026-08-20T10:10:09.643098+00:00",
+          "grid_us": 1787220609650000,
+          "grid_utc": "2026-08-20T10:10:09.650000+00:00",
+          "trade_age_us": 6902
+        }
+      ]
+    },
+    "quotes": [
+      {
+        "label": "pre_trigger_mid",
+        "clock": "polymarket_event",
+        "source_us": 1787220609644000,
+        "source_utc": "2026-08-20T10:10:09.644000+00:00",
+        "source_minus_binance_grid_us": -6000,
+        "pmdata_last_row_receipt_us": 1787220609649615,
+        "pmdata_last_row_receipt_utc": "2026-08-20T10:10:09.649615+00:00",
+        "bid": "0.38",
+        "ask": "0.39",
+        "mid": "0.385",
+        "tick": "0.01",
+        "raw_final_touch_matches": true,
+        "raw_rows": [
+          {
+            "kind": "price_change",
+            "source_us": 1787220609644000,
+            "receipt_us": 1787220609649499,
+            "bid": 0.38,
+            "ask": 0.39,
+            "changed_side": "SELL",
+            "changed_price": 0.39,
+            "new_size": 433.27
+          },
+          {
+            "kind": "book",
+            "source_us": 1787220609644000,
+            "receipt_us": 1787220609649615,
+            "bid": 0.38,
+            "ask": 0.39,
+            "changed_side": null,
+            "changed_price": null,
+            "new_size": null
+          }
+        ]
+      },
+      {
+        "label": "first_signed_mid_move",
+        "clock": "polymarket_event",
+        "source_us": 1787220609719000,
+        "source_utc": "2026-08-20T10:10:09.719000+00:00",
+        "source_minus_binance_grid_us": 69000,
+        "pmdata_last_row_receipt_us": 1787220609724284,
+        "pmdata_last_row_receipt_utc": "2026-08-20T10:10:09.724284+00:00",
+        "bid": "0.37",
+        "ask": "0.39",
+        "mid": "0.38",
+        "tick": "0.01",
+        "raw_final_touch_matches": true,
+        "raw_rows": [
+          {
+            "kind": "price_change",
+            "source_us": 1787220609719000,
+            "receipt_us": 1787220609723495,
+            "bid": 0.38,
+            "ask": 0.39,
+            "changed_side": "BUY",
+            "changed_price": 0.38,
+            "new_size": 60.0
+          },
+          {
+            "kind": "price_change",
+            "source_us": 1787220609719000,
+            "receipt_us": 1787220609724261,
+            "bid": 0.37,
+            "ask": 0.39,
+            "changed_side": "BUY",
+            "changed_price": 0.38,
+            "new_size": 0.0
+          },
+          {
+            "kind": "price_change",
+            "source_us": 1787220609719000,
+            "receipt_us": 1787220609724284,
+            "bid": 0.37,
+            "ask": 0.39,
+            "changed_side": "SELL",
+            "changed_price": 0.99,
+            "new_size": 3095.25
+          }
+        ]
+      },
+      {
+        "label": "first_full_tick",
+        "clock": "polymarket_event",
+        "source_us": 1787220609722000,
+        "source_utc": "2026-08-20T10:10:09.722000+00:00",
+        "source_minus_binance_grid_us": 72000,
+        "pmdata_last_row_receipt_us": 1787220609727356,
+        "pmdata_last_row_receipt_utc": "2026-08-20T10:10:09.727356+00:00",
+        "bid": "0.37",
+        "ask": "0.38",
+        "mid": "0.375",
+        "tick": "0.01",
+        "raw_final_touch_matches": true,
+        "raw_rows": [
+          {
+            "kind": "price_change",
+            "source_us": 1787220609722000,
+            "receipt_us": 1787220609726874,
+            "bid": 0.37,
+            "ask": 0.39,
+            "changed_side": "BUY",
+            "changed_price": 0.37,
+            "new_size": 195.85
+          },
+          {
+            "kind": "price_change",
+            "source_us": 1787220609722000,
+            "receipt_us": 1787220609727356,
+            "bid": 0.37,
+            "ask": 0.38,
+            "changed_side": "SELL",
+            "changed_price": 0.38,
+            "new_size": 15.0
+          }
+        ]
+      }
+    ],
+    "first_aligned_print": {
+      "clock": "polymarket_event",
+      "source_us": 1787220609850000,
+      "source_utc": "2026-08-20T10:10:09.850000+00:00",
+      "pmdata_receipt_us": 1787220609872465,
+      "pmdata_receipt_utc": "2026-08-20T10:10:09.872465+00:00",
+      "source_minus_binance_grid_us": 200000,
+      "up_price": "0.37",
+      "up_direction": -1,
+      "size": "3.142856"
+    },
+    "display_first_full_tick_us": 1787220609730000,
+    "display_minus_unthinned_response_us": 8000,
+    "focal_contract": {
+      "l2": {
+        "rows": 123561,
+        "source_not_ms_aligned": 0,
+        "source_not_second_aligned": 123465,
+        "receipt_not_ms_aligned": 123450,
+        "receipt_minus_source": {
+          "min_us": 3638,
+          "median_us": 5549.0,
+          "p95_us": 21556.0,
+          "p99_us": 51860.399999999965,
+          "max_us": 503325,
+          "negative_rows": 0
+        },
+        "event_types": {
+          "book": 1353,
+          "price_change": 122206,
+          "tick_size_change": 1,
+          "market_resolved": 1
+        },
+        "source_groups": 84944,
+        "source_groups_with_multiple_rows": 23678
+      },
+      "prints": {
+        "rows": 1279,
+        "source_not_ms_aligned": 0,
+        "source_not_second_aligned": 1279,
+        "receipt_not_ms_aligned": 1277,
+        "receipt_minus_source": {
+          "min_us": 5694,
+          "median_us": 10393.0,
+          "p95_us": 47209.699999999924,
+          "p99_us": 80257.60000000018,
+          "max_us": 324565,
+          "negative_rows": 0
+        },
+        "event_types": {
+          "last_trade_price": 1279
+        },
+        "source_groups": 1277,
+        "source_groups_with_multiple_rows": 2
+      },
+      "replay_checks": {
+        "book_rows": 123561,
+        "timestamp_groups_with_multiple_book_rows": 23610,
+        "snapshots": 1349,
+        "crossed_groups": 0,
+        "touch_checks": 81850,
+        "snapshot_comparisons": 1337,
+        "snapshot_agreements": 1274,
+        "silence_intervals": 31,
+        "touch_mismatches": 18533
+      },
+      "touch_recheck": {
+        "empty_ask_encoded_at_1": 18533,
+        "two_sided_agreement": 63317,
+        "two_sided_disagreement": 0,
+        "other_invalid_touch": 0
+      }
+    },
+    "chainlink_daily_partition": {
+      "rows": 81683,
+      "source_not_ms_aligned": 0,
+      "source_not_second_aligned": 0,
+      "receipt_not_ms_aligned": 81616,
+      "receipt_minus_source": {
+        "min_us": 728600,
+        "median_us": 1400322.0,
+        "p95_us": 2018093.0,
+        "p99_us": 2259390.7399999993,
+        "max_us": 4050333,
+        "negative_rows": 0
+      },
+      "observation_minus_valid_from": {
+        "min_us": 0,
+        "median_us": 0.0,
+        "p95_us": 1000000.0,
+        "p99_us": 1000000.0,
+        "max_us": 4000000,
+        "negative_rows": 0
+      },
+      "opening_report": {
+        "observationsTimestamp": 1787220600000000,
+        "validFromTimestamp": 1787220600000000,
+        "receiveMicrosecondTimestamp": 1787220601858912,
+        "price_usd": "71794.494147755522392064"
+      }
+    }
+  },
+  "separate_saved_capture": {
+    "frames": {
+      "polymarket": 38546,
+      "binance": 1190
+    },
+    "binance_rows_with_e_t_and_both_receipt_clocks": 1190,
+    "binance_event_minus_trade": {
+      "min_us": 0,
+      "median_us": 0.0,
+      "p95_us": 1000.0,
+      "p99_us": 1000.0,
+      "max_us": 4000,
+      "negative_rows": 0
+    },
+    "binance_capture_wall_minus_monotonic_elapsed_us": -2.3340000063180923
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "schema": "timing-review-anchor-v1",
+  "pairs": {
+    "selection": "Recorded venue-clock shocks with an aligned quote within 1 s of the 50 ms grid point",
+    "contrast": "Fixed grid, sign, quote and inclusion. Compare final as-of-grid BTC trade with first qualifying print relative to the frozen 100 ms lookback price.",
+    "n": 8055,
+    "prior_crossing_print": 7881,
+    "prior_crossing_millisecond": 5828,
+    "last_trade_age_ms_median_max": [
+      12.0,
+      99
+    ],
+    "stamp_gap_over_1000_ms": 27,
+    "arrival_ties": 9,
+    "outside_plot": 105,
+    "quote_first_last_print": 1564,
+    "quote_first_first_qualifying": 1407,
+    "quote_first_last_pct": 19.41651148355059,
+    "quote_first_first_qualifying_pct": 17.467411545623836,
+    "reversals_lost": 157,
+    "reversals_gained": 0,
+    "change_pp": -1.9490999379267515,
+    "change_pp_interval": [
+      -2.3192618483493943,
+      -1.6105803661447902
+    ],
+    "interval": "Exploratory paired percentile interval, 2000 draws of occupied UTC hours with seed 421"
+  },
+  "forecast": {
+    "grid": 5218565,
+    "valid_at_decision": 3858567,
+    "labels": 3853105,
+    "no_new_group": 53580,
+    "unchanged": 2955242,
+    "dropped_after_decision": 5462,
+    "squared": {
+      "means_no_change_quotes_plus_btc": [
+        1.6145666715544997,
+        1.5415576469128858,
+        1.4724175858812707
+      ],
+      "gain_pct_vs_quotes": 4.4850778801606594,
+      "days_better": 16
+    },
+    "absolute": {
+      "means_no_change_quotes_plus_btc": [
+        0.40382437021570916,
+        0.4202845652958972,
+        0.422674785754959
+      ],
+      "gain_pct_vs_quotes": -0.5687147843221441,
+      "days_better": 11
+    }
+  },
+  "monitor": {
+    "complete": 245,
+    "warned": 137,
+    "quiet_all_block": 108,
+    "first_warning_in_test_window": 6,
+    "no_warning_through_window": 114,
+    "warn_later": 6,
+    "steps_ms": [
+      2,
+      5,
+      10,
+      15,
+      20,
+      30,
+      60
+    ],
+    "caught": [
+      2,
+      55,
+      114,
+      114,
+      114,
+      114,
+      114
+    ]
+  }
+}

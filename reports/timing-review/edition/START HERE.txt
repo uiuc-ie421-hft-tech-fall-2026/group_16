@@ -1,0 +1,8 @@
+Signal & Delay   /   IE 421   /   December 20, 2026
+
+Extract the entire folder. Open index.html locally to explore the study.
+Read signal-and-delay.pdf for the paper and defense.md for the presentation guide.
+Open sensitivity.html to vary missing outcomes and quote timestamps.
+The technical review examines the earlier December 19 analysis. Its bootstrap uses a separate implementation. Read the updated paper for the main estimates. The observed arrival order cannot establish physical event order.
+
+The evidence manifest identifies the underlying analysis code. This edition clarifies control selection, resampling and clock assumptions. SHA256SUMS.txt identifies the resulting presentation files. The original repository and local data are required to reproduce the study.

@@ -556,7 +556,7 @@ def dose_audit(rows, markets, clocks):
 
     This sensitivity compares timestamps on different clocks, solely as recorded.
     Keep the historical valuation model fixed, including its use of Binance spot
-    for all three samples. It never feeds the receipt-only forecasting exercise.
+    for all three samples.
     """
     from tools.speed_bump.tape import load_oracle, load_reference
     from tools.speed_bump.study import anchor_prices, fair_value

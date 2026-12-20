@@ -1,10 +1,10 @@
 # Reproduce Signal & Delay
 
-Read the [paper](../../reports/btc-lead-lag/signal-and-delay.pdf) or [Markdown](../../reports/btc-lead-lag/signal-and-delay.md). To explore offline, open [index.html](../../reports/btc-lead-lag/signal-lab/dist/index.html) in a browser with JavaScript enabled. Keep all of `dist/` together. For `reports/btc-lead-lag/signal-lab-offline.zip`, extract the entire archive and open `Signal and Delay/index.html`. Reading requires no server, Python, credentials or raw data.
+Read the [paper](../../reports/btc-lead-lag/signal-and-delay.pdf) or [Markdown](../../reports/btc-lead-lag/signal-and-delay.md). To explore offline, open [index.html](../../reports/timing-review/edition/index.html) in a browser with JavaScript enabled. Keep the entire edition directory together. For `reports/timing-review/edition/Signal-and-Delay.zip`, extract the entire archive and open `Signal and Delay/index.html`. Reading requires no server, Python, credentials or raw data.
 
 ## Scope and setup
 
-The December 10 baseline stays frozen. Preserve `paper.md`, `paper.pdf`, [analysis-plan.md](../../reports/btc-lead-lag/analysis-plan.md) and the baseline outputs below. The [extension design](../../reports/btc-lead-lag/extension-design.md) and [dated challenge plan](../../reports/btc-lead-lag/challenge-plan.md) distinguish the original tests from follow-ups developed after inspecting the data.
+The complete December 10 study is archived locally. Preserve [analysis-plan.md](../../reports/btc-lead-lag/analysis-plan.md) and the baseline outputs below. The [extension design](../../reports/btc-lead-lag/extension-design.md) and [dated challenge plan](../../reports/btc-lead-lag/challenge-plan.md) distinguish the original tests from follow-ups developed after inspecting the data.
 
 Use the trusted repository root for **every command**, including the shell function below. Python 3.11+ and the packages in [requirements.txt](../../requirements.txt) are needed for a full rebuild. For exact analysis versions see `environment` in the [reference manifest](../../reports/btc-lead-lag/evidence/provenance.json). The recorded analysis used Python 3.11.13. To set up offline, create `.venv` with `python3.11 -I -m venv .venv`, set `WHEELHOUSE` to a directory of compatible wheels and run `.venv/bin/python -I -m pip install --no-index --find-links "$WHEELHOUSE" -r requirements.txt`.
 
@@ -45,9 +45,9 @@ Run in the order below, everything takes about an hour and a half on a 12-core l
 - the `lead_lag` runs, which also accept `--workers 5`
 - the `timebase` steps and `print_pairs`
 - `archive`, then `challenge`
-- `recorder`, then `recorder_events`, `recorder_forecast`, `recorder_monitor` and `recorder_book`
+- `recorder`, then `recorder_events`, `recorder_monitor` and `recorder_book`
 
-The remaining steps need those results, and `provenance` must come last. A full rebuild on December 20, 2026, in a clean copy of the project, gave the same evidence, paper and reader byte for byte.
+The remaining steps need those results, and `provenance` must come last. The final presentation is built from the retained evidence. Compare the results to the supplied manifest.
 
 ```sh
 mkdir -p "$scratch" "$baseline"
@@ -104,7 +104,7 @@ Stop on a failed block. These steps use local files, except `recorder_book`, whi
   for name in stress bounds injection recovery rotation followup paired regimes episodes lifetime calibration step_guard depth settlement; do
     run_ie421_module "signal_lab.$name"
   done
-  for name in recorder recorder_events recorder_study delay_levels stamp_order recorder_forecast recorder_monitor recorder_book review travel; do
+  for name in recorder recorder_events recorder_study delay_levels stamp_order recorder_monitor recorder_book review travel; do
     run_ie421_module "signal_lab.$name"
   done
   for name in missing challenge_missing; do
@@ -114,8 +114,8 @@ Stop on a failed block. These steps use local files, except `recorder_book`, whi
 )
 ```
 
-- `recorder` builds the autumn price tapes and `recorder_events` scores them with the August rules on both clocks. `recorder_study`, `delay_levels`, `stamp_order`, `recorder_forecast` and `recorder_monitor` read those two and write the autumn results.
-- `recorder_book` rebuilds eight full books to check the best prices, counts nearly empty hours, and measures the gap between a trade report and the quote change it caused. `print_pairs` runs the same gap test on four August days. Both search in either order.
+- `recorder` builds the autumn price tapes and `recorder_events` scores them with the August rules on both clocks. `recorder_study`, `delay_levels`, `stamp_order` and `recorder_monitor` read those two and write the autumn results.
+- `recorder_book` rebuilds selected full books to check the best prices, counts nearly empty hours, and measures the gap between a trade report and the quote change it caused. `print_pairs` runs the same gap test on four August days. Both search in either order.
 - `review` holds the checks made after the [scientific review](../../reports/timing-review/audit.md): worst cases for shocks with a quote just before, the matched move by day and with Bitcoin still, the first trade that completes each move, and response lengths with a wrong clock. It stops if its matched move differs from `stress.json` or `recorder.json`.
 - `travel` compares response times with the time light needs from Tokyo to London. Polymarket's documentation names London for its servers, and a public timing test points to Tokyo for Binance. It must return the December 10 paper's August counts before it scores autumn.
 - `timing_review.missing` and `challenge_missing` write the missing-outcome map in `reports/timing-review/`. The manifest hashes both JSON files and the reader stops if they differ from the autumn result. Rerun `provenance` after changing them.
@@ -138,7 +138,7 @@ print("Changed sections", sorted(k for k in a.keys() | b.keys() if a.get(k) != b
 
 ## Verify, typeset and package
 
-To rebuild only the paper and reader from existing evidence, start here after setup. Keep the original HTML, CSS, JavaScript and icon in `$study/signal-lab/dist/`. The build verifies hashes and cross-table counts, updates `evidence.js`, copies the PDF and packages the reader. The tests come last because one of them checks the links to the finished files.
+To rebuild only the paper and reader from existing evidence, start here after setup. Keep the original HTML, CSS, JavaScript and icon in `reports/timing-review/edition/`. The build verifies hashes and cross-table counts, updates `evidence.js`, copies the PDF and packages the reader. The tests come last because one of them checks the links to the finished files.
 
 ```sh
 (
@@ -159,3 +159,9 @@ unittest.main(module=None, argv=["unittest", "discover", "-s", "tests"])
 ```
 
 The report checks evidence hashes and page overflow, then writes `signal-and-delay.md` and `signal-and-delay.pdf`. This laptop's analysis environment lacks ReportLab. The fallback above uses a separate interpreter with ReportLab 4.4.10 for the report only. Elsewhere, install the declared dependencies in `.venv`. Fonts come from Matplotlib or `report --fonts DIRECTORY` containing DejaVu Sans regular, bold and mono faces.
+
+## Working with the submitted code
+
+The dashboard, sample book data, sensitivity explorer, Three.js renderer, controls and both PDFs are bundled locally. The site source lives in `reports/timing-review/edition/`. The builder refreshes generated data and checksums in place. The 3D view reads the replay data and falls back to a canvas projection when WebGL is unavailable.
+
+To regenerate the sensitivity tables and typeset the four-page review after obtaining the raw caches, follow [the supplement instructions](../../reports/timing-review/README.md), then refresh provenance, regenerate the main paper, and build the dashboard. For the submitted evidence alone, the [shorter procedure](../../README.md) needs no raw caches. Source fingerprints cover the final Python modules in the four analysis packages. Archived experiments have separate manifests.

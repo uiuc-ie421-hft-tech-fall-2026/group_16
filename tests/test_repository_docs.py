@@ -13,7 +13,7 @@ class RepositoryDocumentationTests(unittest.TestCase):
         failures = []
         for document in sorted(ROOT.rglob("*.md")):
             relative = document.relative_to(ROOT)
-            if relative.parts[0] in {".venv", "data", "datasets", "artifacts"}:
+            if relative.parts[0] in {".venv", "data", "datasets", "artifacts", "Archive", "Submission", "Local"}:
                 continue
             for target in LINK.findall(document.read_text(errors="replace")):
                 target = target.strip().strip("<>")

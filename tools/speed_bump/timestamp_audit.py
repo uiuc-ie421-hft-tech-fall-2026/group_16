@@ -15,7 +15,7 @@ import numpy as np
 import pyarrow.parquet as pq
 
 from tools.fetch_speed_bump_data import digest
-from .run import THRESHOLD_BPS
+from .lead_lag import THRESHOLD_BPS
 from .tape import (
     PRICE_UNIT, SECOND, STEP, book_states, exact, integer_columns, load_markets, load_oracle,
     load_reference, parquet_by_market, trades,

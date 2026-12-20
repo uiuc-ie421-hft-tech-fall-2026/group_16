@@ -1,21 +1,27 @@
 # Signal & Delay · Presentation guide
 
+**IE 421 · Group 16 · Shuming Zhao, Haohan Li, Sisi Chen, Chaozhi Geng**
+
 **The thesis**  
 When Bitcoin jumps on Binance, Polymarket’s five-minute Bitcoin quotes tend to move the same way within a second. This holds in August and again in autumn 2026. How fast they follow, and sometimes which moved first, depends on whose clock you read.
 
-[Paper](signal-and-delay.pdf) · [Open the offline study](signal-lab/dist/index.html) · [Rebuild guide](../../tools/signal_lab/README.md) · [Test log](challenge-plan.md)
+[Paper](signal-and-delay.pdf) · [Open the offline study](../timing-review/edition/index.html) · [Rebuild guide](../../tools/signal_lab/README.md) · [Test log](challenge-plan.md)
+
+The main comparison uses random non-shock controls. All 37 daily averages are positive. Requiring nearly still BTC prices leaves 34 positive dates among 36 with eligible observations.
+
+[3D order book](../timing-review/edition/orderbook-3d.html) · [Interactive sensitivity tests](../timing-review/edition/sensitivity.html) · [Technical review](../timing-review/edition/timing-review.pdf)
 
 ## A three-minute demonstration
 
-Double-click `signal-lab/dist/index.html` before you start. It needs no internet and no server.
+Double-click `../timing-review/edition/index.html` before you start. It needs no internet and no server.
 
 | Time | View | What to show |
 | --- | --- | --- |
-| 0:00–0:35 | [Replay](signal-lab/dist/index.html#replay) | Choose the **Audited drop** card. Bitcoin falls and the quote follows 72 ms later. Press **−100 ms** on Polymarket’s stamps: the same quote now comes 28 ms before it. |
-| 0:35–1:05 | [Research](signal-lab/dist/index.html#research) | The average matched move is positive on all 37 days: +3.96¢ in August’s main sample, +1.15¢ in autumn. |
-| 1:05–1:40 | [Clock audit](signal-lab/dist/index.html#clocks) | Choose **Clocks agree**, then **30 ms slow**. The timestamps stay fixed and the order flips. Below, one pair in five changes order on arrival. |
-| 1:40–2:10 | [Noise tests](signal-lab/dist/index.html#stress) | With a separate worst-case error for every matched set, the result stays above zero up to 130 ms in August’s main sample and 50 ms in autumn. |
-| 2:10–3:00 | [Delay change](signal-lab/dist/index.html#delay) | Quotes sped up from 184 to 75 ms when the order hold was cut on August 17. Then show the failed prediction: 278 ms in autumn, outside the 75 to 184 ms range written down first. |
+| 0:00–0:35 | [Replay](../timing-review/edition/index.html#replay) | Choose the **Audited drop** card. Bitcoin falls and the quote follows 72 ms later. Apply **−100 ms** to Polymarket’s stamps. The quote now appears 28 ms earlier than the trade. |
+| 0:35–1:05 | [Research](../timing-review/edition/index.html#research) | The matched move is positive on all 37 days. It averages +3.96¢ in August’s main sample and +1.15¢ in autumn. |
+| 1:05–1:40 | [Clock audit](../timing-review/edition/index.html#clocks) | Choose **Clocks agree**, then **30 ms slow**. The timestamps stay fixed and the order flips. Below, one pair in five changes order on arrival. |
+| 1:40–2:10 | [Noise tests](../timing-review/edition/index.html#stress) | With a separate worst-case error for every matched set, the hourly lower bound stays above zero up to 130 ms in August’s main sample and 50 ms in autumn. |
+| 2:10–3:00 | [Delay change](../timing-review/edition/index.html#delay) | In the August 14–18 sample, median response time fell from 184 to 75 ms across the August 17 cut. The autumn median of 278 ms falls outside the 75 to 184 ms range predicted before scoring. |
 
 ## Questions to rehearse
 
@@ -38,7 +44,8 @@ It depends on the kind of error. These are the first limits, in 5 ms steps, at w
 | | Aug 14–21 | Aug 8–13 | Autumn |
 | --- | ---: | ---: | ---: |
 | The estimate halves | ±70 ms | ±45 ms | ±30 ms |
-| Its 95% band reaches zero | ±135 ms | ±85 ms | ±55 ms |
+| Hourly 95% band reaches zero | ±135 ms | ±85 ms | ±55 ms |
+| Daily 95% band reaches zero | ±135 ms | ±85 ms | ±50 ms |
 | The estimate reaches zero | ±145 ms | ±105 ms | ±65 ms |
 
 Random errors of up to 150 ms leave most of the effect. [August](evidence/stress.json) · [Autumn](evidence/recorder.json)
@@ -59,9 +66,9 @@ The date fits, and the response also became shorter. Going from a quarter to thr
 
 ### 7. Why did the autumn prediction fail?
 
-These data cannot say. Different participants, calmer markets or a changed message system could each do it.
+The 75 to 184 ms range comes from August 14–18, around the rule change. Using all August observations gives medians of 95 and 190 ms, still below autumn’s 278 ms. Different participants, calmer markets or a changed message system could each explain the difference. The data cannot distinguish them.
 
-A clock error does not explain it. Autumn’s response is stretched: 503 ms from a quarter to three quarters of the move. Move the quote clocks by up to 300 ms, differently in each period, and measure again. Autumn’s move still takes at least 294 ms longer than August’s under the 250 ms hold (95% lower limit 221 ms). [Moved clocks](evidence/review.json)
+The gap persists under the tested constant shifts. Autumn’s response is stretched: 503 ms from a quarter to three quarters of the move. Move the quote clocks by up to 300 ms, differently in each period, and measure again. Autumn’s move still takes at least 294 ms longer than August’s under the 250 ms hold (95% lower limit 221 ms). [Moved clocks](evidence/review.json)
 
 ### 8. Did one of Polymarket’s stamps change?
 
@@ -75,17 +82,13 @@ Its best prices match a full rebuild of the order book in 613,178 of 613,180 cas
 
 A constant error. Adding 30 or 60 ms to every Binance arrival changed none of 245 verdicts. Steps of 10 ms or more were caught in all 114 blocks that had given no warning before. Most jumps in the quote feed, 88%, fall on the five-minute boundary when a new contract starts. [Alarm](evidence/recorder-monitor.json)
 
-### 11. What does the forecast add?
-
-It uses arrival times only, so it needs no venue clock. Past Binance trades cut squared forecast error by 4.49% (2.98 to 5.99) and did not improve absolute error. About half the gain is gone if they arrive 150 ms later. It describes one server’s feed and says nothing about orders, fees, queues or fills. [Forecasts](evidence/recorder-forecast.json)
-
-### 12. What would change the conclusion?
+### 11. What would change the conclusion?
 
 A logged time reference at the recorder, or one event that both venues stamp, could rule out one of the two histories. A recording with two connections to the same contract would separate the contract from its route. No new recording was made.
 
 ## Questions your professor has already asked
 
-These five came up in an earlier discussion. The December 10 paper answers them in [Section 9](paper.md). The answers below use the final data.
+These five came up in an earlier discussion. The December 10 paper answers them in [Section 9](questions.md). The answers below use the final data.
 
 ### Where are the systems hosted?
 

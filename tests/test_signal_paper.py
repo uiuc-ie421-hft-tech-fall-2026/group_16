@@ -30,6 +30,21 @@ class LayoutTests(unittest.TestCase):
         for x, d, text in ((166.5, 0, "167"), (130.5, 0, "131"), (-2.5, 0, "−3"), (0.565, 2, "0.57"), (69.649, 1, "69.6")):
             self.assertEqual(self.k.number(x, d), text)
 
+    def test_published_paper_rebuilds_from_the_verified_evidence(self):
+        from tools.signal_lab import report
+
+        evidence = report.inputs()
+        self.assertEqual(len(report.PAGES), 19)
+        draft = self.k.Paper(self.paper.base, len(report.PAGES), "Signal & Delay", "IE 421")
+        for page in report.PAGES:
+            page(draft, evidence)
+        draft.save()
+        manuscript = draft.base.with_suffix(".md").read_text()
+        self.assertEqual(manuscript, report.OUT.with_suffix(".md").read_text())
+        alarm_page = report.PAGES.index(report.monitor) + 1
+        self.assertIn(f"| recorder_monitor.py | {alarm_page} |", manuscript)
+        self.assertIn(report.AUTHORS, manuscript)
+
     def test_text_that_cannot_fit_is_refused(self):
         with self.assertRaisesRegex(ValueError, "Unbreakable"):
             self.k.wrapped("antidisestablishmentarianism", 30, "Reg", 10)

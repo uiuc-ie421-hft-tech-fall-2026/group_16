@@ -1,6 +1,6 @@
 # Did the recorded response change at the August 17 switch?
 
-**December 18, 2026 · X4, requested by Claude Code.** This exploratory check follows the [challenge plan](../challenge-plan.md). The [historical paper](../paper.md) places the change in the crypto taker delay from 250 to 50 ms at August 17, 2026, 11:00 UTC. We hold the 1.5 bp Binance spot detector and Polymarket quote rule fixed. [Full numerical output](regimes.json) includes the input hashes, every date, both samples, support, balance, resampling diagnostics and alternative conventions.
+**December 18, 2026 · X4, requested by Claude Code.** This exploratory check follows the [challenge plan](../challenge-plan.md). The [historical paper](../signal-and-delay.md) places the change in the crypto taker delay from 250 to 50 ms at August 17, 2026, 11:00 UTC. We hold the 1.5 bp Binance spot detector and Polymarket quote rule fixed. [Full numerical output](regimes.json) includes the input hashes, every date, both samples, support, balance, resampling diagnostics and alternative conventions.
 
 The median source-stamped response fell by **105 ms** after balancing three observed characteristics of shocks. Adding time of day to those characteristics reduces the estimate to **78 ms**. The change stands out in the expected direction among the other dates, but the design cannot attribute it to the policy. Date, trading conditions, timestamp conventions and feed quality remain possible explanations.
 

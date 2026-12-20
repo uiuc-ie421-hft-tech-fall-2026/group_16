@@ -4,7 +4,7 @@ In the 10:10 UTC example, a recorded 72 ms gap separates the BTC trigger and the
 
 ## Four case studies
 
-The [data](depth.json) cover four five-minute Polymarket BTC Up/Down contracts on August 20, 2026. Cases were selected after reviewing the results to illustrate measurement differences. The [full event study](../paper.md) uses its own sample.
+The [data](depth.json) cover four five-minute Polymarket BTC Up/Down contracts on August 20, 2026. Cases were selected after reviewing the results to illustrate measurement differences. The [full event study](../signal-and-delay.md) uses its own sample.
 
 | UTC trigger | BTC move over 100 ms | Prior Up midpoint | First aligned full tick | First aligned print | 250 ms result |
 | --- | ---: | ---: | ---: | ---: | --- |
@@ -46,7 +46,7 @@ Snapshot revisions may reflect changes between observations, ordering difference
 
 ## Reproduction
 
-Run from the project root with the [project data](../paper.md#appendix-a-reproducibility) available. The [builder](../../../tools/signal_lab/depth.py) reads the August 14–21 download manifest, the August 20 source partitions and the zero-shift rows of the existing shock table. The JSON includes the PMData revision, SHA-256 digests, field names, audit counts, source IDs and tick changes. The builder verifies input hashes, the Binance checksum, the detector inputs and the four event labels before writing.
+Run from the project root with the [project data](../../../tools/signal_lab/README.md) available. The [builder](../../../tools/signal_lab/depth.py) reads the August 14–21 download manifest, the August 20 source partitions and the zero-shift rows of the existing shock table. The JSON includes the PMData revision, SHA-256 digests, field names, audit counts, source IDs and tick changes. The builder verifies input hashes, the Binance checksum, the detector inputs and the four event labels before writing.
 
 ```sh
 .venv/bin/python -m tools.signal_lab.depth

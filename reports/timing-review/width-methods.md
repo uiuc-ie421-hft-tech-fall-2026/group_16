@@ -2,7 +2,7 @@
 
 **Autumn's response was wider for every tested pair of constant offsets.** The smallest gap was 294 ms versus the first August period and 357 ms versus the second. The 95% simultaneous lower bounds were 222 ms and 285 ms. Recalculating the width after shifting timestamps changed the estimate in all three periods. The ranking survived.
 
-This is an exploratory reanalysis of the same two recordings, specified in [X26](protocol.md) after seeing the original results. It addresses the claim about a constant offset on [page 10 of the paper](../btc-lead-lag/signal-and-delay.md#the-hold-does-not-set-the-speed-on-its-own). It does not estimate the clocks' actual offsets or identify why the seasons differ.
+This is an exploratory reanalysis of the same two recordings, specified in [X26](protocol.md) after seeing the original results. It addresses the claim about a constant offset on [the paper](../btc-lead-lag/signal-and-delay.md). It does not estimate the clocks' actual offsets or identify why the seasons differ.
 
 ## What changes when we move the clock?
 
@@ -49,6 +49,8 @@ For each draw, take the maximum absolute difference between the resampled gap an
 
 A draw with any undefined gap counts as infinite error for this band. An undefined point or an infinite critical value would leave only the logical lower limit of −3,000 ms. Neither occurred. The bootstrap treats hours as independent blocks and cannot rule out dependence across hours or compensate for unrecorded hours. The grid covers constant offsets only. Variable delays, event selection, changed message handling, the composition of shocks and different market conditions can also affect width.
 
+The [main study](../btc-lead-lag/evidence/review.json) independently reproduces the same minimum gaps to one decimal place. Its [implementation](../../tools/signal_lab/review.py) uses a separate random stream for each period, while this supplement advances one stream across periods. The 2,000 hourly draws therefore differ. The main study gives simultaneous lower bounds of 221.1 and 284.1 ms, compared with 222.1 and 285.0 ms here. Both analyses retain a positive gap.
+
 ## Exploratory follow-up using whole days
 
 After seeing the hourly results, we repeated the uncertainty calculation with each UTC day as a block. This asks how much nearby hours sharing the same conditions matter. The point estimates and common sets stay fixed. Every point width was checked against [the original sweep](width.json).
@@ -86,4 +88,4 @@ MPLCONFIGDIR=data/local/timing-review/width-mpl .venv/bin/python -I -B -c 'impor
 MPLCONFIGDIR=data/local/timing-review/width-mpl .venv/bin/python -I -B -c 'import sys, unittest; sys.path.insert(0, "."); suite = unittest.defaultTestLoader.discover("tests", "test_review_width.py"); sys.exit(not unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful())'
 ```
 
-[Hourly implementation](../../tools/timing_review/width.py) · [Daily implementation](../../tools/timing_review/width_days.py) · [Focused tests](../../tests/test_review_width.py) · [Original estimator](../../tools/signal_lab/delay_levels.py)
+[Interactive figure](edition/sensitivity.html#width) · [Hourly implementation](../../tools/timing_review/width.py) · [Daily implementation](../../tools/timing_review/width_days.py) · [Focused tests](../../tests/test_review_width.py) · [Original estimator](../../tools/signal_lab/delay_levels.py)

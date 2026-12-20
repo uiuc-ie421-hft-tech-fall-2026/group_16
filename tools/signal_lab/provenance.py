@@ -18,6 +18,8 @@ from .stress import EVIDENCE, RUNS, WORK, ROOT, json_write
 RAW = Path("data/local/speed-bump/raw")
 CHECK = Path("data/local/signal-lab/raw-check")
 DATASETS = [
+    "calibration",
+    "step-guard",
     "bounds",
     "challenge",
     "delay",
@@ -31,7 +33,6 @@ DATASETS = [
     "print-pairs",
     "recorder",
     "recorder-book",
-    "recorder-forecast",
     "recorder-monitor",
     "recovery",
     "regimes",
@@ -170,7 +171,7 @@ def run(check=None):
         for k in ("summary.json", "edges.json", "trade-gap.json", "fill-pairing.json")
     }
     review = Path("reports/timing-review")
-    out["timing_review"] = {k: digest(review / k) for k in ("missing.json", "missing-days.json")}
+    out["timing_review"] = {k: digest(review / k) for k in ("missing.json", "missing-days.json", "width.json", "width-days.json", "spread.json", "anchor.json")}
     if load(EVIDENCE / "print-pairs.json")["sha256_c5"] != out["timebase"]["trade-gap.json"]:
         raise ValueError("Candidate print audit uses stale timing estimates")
     c8 = load(timing / "fill-pairing.json")

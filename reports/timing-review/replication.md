@@ -28,7 +28,7 @@ Two means are nonpositive, August 16 (one set) and October 24 (87 sets). One Aug
 
 ## What does a clock threshold mean?
 
-Hold the complete matched sets fixed. For every set choose one relative clock shift shared by its shock and controls, independently across sets, that minimizes the signed contrast in cents. The original adverse curve tries shifts in 5 ms steps. An integer millisecond quote can enter at the exact left edge while the baseline must be strictly earlier. For a noninteger shift, the result is constant until the next integer. We therefore checked each integer and a representative half-millisecond inside each interval. This enumerates all possible shifts of the stored millisecond paths, given the estimator. We still report the first **tested radius** on a 5 ms grid.
+Hold the complete matched sets fixed. For every set choose one relative clock shift shared by its shock and controls, independently across sets, that minimizes the signed contrast in cents. The December 19 adverse curve tried shifts in 5 ms steps. The [current paper](../btc-lead-lag/signal-and-delay.md) uses the refined search below. An integer millisecond quote can enter at the exact left edge while the baseline must be strictly earlier. For a noninteger shift, the result is constant until the next integer. We therefore checked each integer and a representative half-millisecond inside each interval. This enumerates all possible shifts of the stored millisecond paths, given the estimator. We still report the first **tested radius** on a 5 ms grid.
 
 | Sample | Original lower band reaches zero | Refined hourly lower reaches zero | Refined point reaches zero | Refined daily lower reaches zero |
 |---|---:|---:|---:|---:|
@@ -64,9 +64,9 @@ The timing statistic is a median of excess histogram mass from candidate pairing
 
 Of the positive excess mass in the full histogram, 40.0% in August and 57.1% in autumn lie on the quote-later side. Conditioning on one order hides that mass. The distributions differ. The files do not identify an 87 ms change in the meaning of either clock or a unique timestamp correction. Multiple prints can select a single quote. The [IETF discussion of synchronization, resolution and timestamp location](https://www.rfc-editor.org/rfc/rfc7679.html#section-3.7) explains why clock and measurement errors must be considered separately from transport.
 
-### A separate matching check from Claude Code
+### A separate matching check
 
-In the December 20 independent review (R24), Claude reports that a different procedure requiring the same price and size with one-to-one assignment gave medians of +110 ms for four August dates and +21 ms for an autumn subset. This is useful independent evidence of a decline among more tightly matched candidates. It does not turn the broader histogram into a set of verified executions. The additional autumn subset and its code were not part of this replication. Keep these checks separate until their sampling and coverage are documented.
+The [four August dates](../btc-lead-lag/evidence/print-pairs.json) and [13 autumn contracts](../btc-lead-lag/evidence/recorder-book.json) in the main study provide a second check. Requiring the same price and size, allowing either order and using one-to-one assignments gave medians of +110 and +21 ms. The nearest matches gave +95 and +20 ms. The checks use narrower samples than the histogram above. They support a decline among closely matched candidates. Without a shared execution identifier, the matching remains provisional. Claude Code also reviewed the one-to-one comparison.
 
 ## Settlement and benchmark definition
 
@@ -83,4 +83,4 @@ Exact pairs require archived 60-second Chainlink values at both boundaries. We u
 
 ## Interpretation for presentation
 
-A wider autumn response survives the tested constant shifts. It cannot distinguish changes in message handling, the distribution of shocks or the economics of the quotes. The study identifies repeatable association on recorded data and the limits of ordering messages. It cannot assign a causal lag to the rule change. Report the earlier prediction failure alongside the successful replication.
+A wider autumn response survives the tested constant shifts. It cannot distinguish changes in message handling, the distribution of shocks or the economics of the quotes. The study identifies repeatable association on recorded data and the limits of ordering messages. It cannot assign a causal lag to the rule change. The autumn first-response median of 278 ms exceeded the prespecified August range of 75 to 184 ms.

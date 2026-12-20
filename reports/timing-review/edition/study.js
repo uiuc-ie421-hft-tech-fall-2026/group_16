@@ -145,7 +145,7 @@ function stress(){
   const limit=r=>r.breaks.adverse.no_positive_lower-5,gap=E.recorder.venue.missing,live=E.review.quoted,map=E["missing-map"];
   const three=[["main",E.bounds.main.lower.zero],["replication",E.bounds.replication.lower.zero],["autumn",gap.lower]];
   const worst=t=>signed(t[0],1)+" ("+signed(t[1],1)+" to "+signed(t[2],1)+")",autumnLeft=live.autumn.by_time_left;
-  view.innerHTML=intro("August and autumn · Clock errors and missing data","Clock-error sensitivity","With Bitcoin shocks fixed, shifting quote paths keeps August’s main effect clearly positive under any pattern of clock errors up to "+limit(E.stress.main.paired_stress)+" ms. Autumn keeps one up to "+limit(E.recorder.venue.timing)+" ms.",dl("stressCSV","Sweep CSV"))+`
+  view.innerHTML=intro("August and autumn · Clock errors and missing data","Clock-error sensitivity","With Bitcoin shocks fixed, shifting quote paths keeps August’s main effect clearly positive under any pattern of clock errors up to "+limit(E.stress.main.paired_stress)+" ms. Autumn keeps one up to "+limit(E.recorder.venue.timing)+" ms.",'<a class="tool" href="sensitivity.html">Sensitivity tests</a>'+dl("stressCSV","Sweep CSV"))+`
    <div class="stack">
     <div class="split">
       <section class="panel"><h2 id="sTitle">Signed excess midpoint move</h2><p class="sub" id="sSubtitle"></p><div class="spaced" id="sKey"></div>
@@ -354,7 +354,7 @@ function research(){
   const coverage=E["recorder-book"].coverage,[rule30,rule60]=E.settlement.periods;
   const days=[...s.replication.checks.by_day,...s.main.checks.by_day,...v.matched.by_day];
   const [quietUp,quietDays]=["positive","days"].map(k=>Object.values(E.review.days).reduce((n,r)=>n+r.quiet[k],0));
-  view.innerHTML=intro("IE 421 · High-frequency trading technology","Research results","Polymarket quotes move with Binance shocks within one second in August and autumn. Timing and event order depend on the clocks; the recordings cannot establish physical order.",'<a class="paper" href="signal-and-delay.pdf" target="_blank" rel="noopener">Read the paper</a>')+`
+  view.innerHTML=intro("IE 421 · Group 16 · High-frequency trading technology","Research results","Polymarket quotes move with Binance shocks within one second in August and autumn. Timing and event order depend on the clocks; the recordings cannot establish physical order.",'<a class="paper" href="signal-and-delay.pdf" target="_blank" rel="noopener">Read the paper</a>')+`
   <div class="stack">
     <section class="panel"><div class="row"><div><div class="eyebrow">Main result</div><h2 style="margin-top:8px">Quotes follow Bitcoin on all ${days.length} days</h2></div>${dl("downloadDaily","Daily CSV")}</div>
       <p class="sub">Average extra move within 250 ms of a shock, in cents. Each shock is compared with moments in the same contract that are at least five seconds from any shock.</p>
@@ -376,7 +376,7 @@ function research(){
           ["Polymarket","PMData archive, every book change","One server’s recording, every change with its best prices"],
           ["Binance","Its own daily trade files","Logged by the same server"],
           ["Clocks","Each venue’s own stamps","Venue stamps plus one arrival clock for both"],
-          ["Good for","The August 17 rule change, a long list of checks","Repeating the result, arrival order, forecasts"],
+          ["Good for","The August 17 rule change, a long list of checks","Replication and message arrival order"],
           ["Cannot show","Which message anyone received first","Where the server was, or the effect of a rule change"],
           ["Shocks",fmt(E.baseline.main.n+E.baseline.replication.n),fmt(v.shocks)]])}</div>
       </section>
@@ -402,8 +402,7 @@ function research(){
     <p class="sub">All 2,268 August settings are positive, and two of the four falsification checks fail in every sample. <a class="textlink" href="#checks">Inspect the controls</a></p><div class="spaced">
     ${fold("What would overturn the central claim?","A lower band at or below zero would withdraw support for a positive effect under that timing model. Failing to exclude zero is inconclusive on its own. A narrow band entirely within a small stated margin is stronger evidence that nothing is there.")}
     ${fold("Could a third feed be leading both venues?","Yes. Binance is an event marker here. Shared news, another exchange, different stamping points and network delay all remain plausible. Repeating August with futures trades checks the choice of marker. It cannot establish cause.")}
-    ${fold("Why report a model that loses on absolute error?","Squared error emphasizes rare large changes. Absolute error rewards staying near zero in a quiet market. Both are reported against quotes alone and against no change, because the choice decides the answer.")}
-    ${fold("What would a stronger replication need?","Two receivers in known places, each logging its exchanges with a time server, sequence numbers, reconnection times and several market regimes. The detector, loss, gap rule and comparisons would be fixed before recording, and each new day treated as one block.")}
+    ${fold("What would a stronger replication need?","Two receivers in known places, each logging its exchanges with a time server, sequence numbers, reconnection times and several market regimes. The detector, gap rule and comparisons would be fixed before recording, and each new day treated as one block.")}
     </div></section>
     <section class="panel"><h2>Evidence and sources</h2><p class="sub">August was studied before these tests were designed, so its results are exploratory. The autumn rules were fixed before scoring, and later additions are listed in the plan.</p>
       <div class="links"><button id="downloadAll">Study estimates · JSON<small>Curves, bands, metrics and timing audits</small></button><button id="downloadManifest">Input verification · JSON<small>Archive fingerprints and output hashes</small></button></div>

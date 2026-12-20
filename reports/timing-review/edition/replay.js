@@ -16,6 +16,7 @@ function replay(){
     <div class="chartbar"><div class="caseTitle">
     <select id="marketSelect" aria-label="Choose a market">${options(markets.map((v,i)=>[i,listLabel(v)]),current)}</select>
     <span class="date">${marketDate(m)} · ${interval(m)}</span></div>
+    <a class="tool bookLink" href="${bookLink()}" aria-label="Open the 3D order book for ${m.label}">${svg("M12 2 3 7v10l9 5 9-5V7ZM3 7l9 5 9-5M12 12v10")}3D order book</a>
     ${segment("modes","Display type",[["depth","Depth"],["heat","Heatmap"],["event","Event zoom"]],mode)}</div>
     <div class="replayLayout"><div class="chartMain"><div class="stage" id="stage">
       <canvas id="terrain" role="img" aria-label="Bitcoin reference and historical ${unit} order-book depth over time"></canvas>

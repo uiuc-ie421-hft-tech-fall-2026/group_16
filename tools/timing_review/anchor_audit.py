@@ -1,20 +1,18 @@
-"""Audit the recorded-feed forecast, monitor denominators and the choice of BTC print.
+"""Audit the alarm denominators and the choice of BTC print.
 
 Run from the project root, using the command in reports/timing-review/audit.md.
-Reads local, frozen tapes. No raw download or model selection.
+Reads local, frozen tapes. Uses existing recordings only.
 """
 
 from __future__ import annotations
 
-from collections import Counter
 import json
 from pathlib import Path
 
 import numpy as np
 
-from tools.signal_lab import recorder, recorder_events, recorder_forecast as forecast
+from tools.signal_lab import recorder, recorder_events
 from tools.signal_lab.challenge import INF, Z
-
 
 
 def read(name):
@@ -95,65 +93,6 @@ def pair_counts(rows, evidence):
     }
 
 
-def ridge_fit(gram, k):
-    """Direct unstandardized solve. Penalize slopes by their centered cross products."""
-    penalty = np.maximum(0, np.diag(gram)[:k] - gram[0, :k]**2 / gram[0, 0])
-    penalty[0] = 0
-    return np.linalg.solve(gram[:k, :k] + 0.01 * np.diag(penalty), gram[:k, -1])
-
-
-def forecast_day(rec, prior):
-    """Reuse original feature construction, independently fit both zero-shift models."""
-    bt, bp = rec.bitcoin("arrival")
-    counts = Counter()
-    stats, models = None, None
-    loss = np.zeros((2, 3))
-    for i, m in enumerate(rec.markets):
-        q = forecast.received(rec, i)
-        if not q.shape[1]:
-            continue
-        at, own, slope, y, _, info = forecast.contract_grid(q, m.start)
-        counts.update(info)
-        if np.any(at + 250_000 >= m.end):
-            raise ValueError("Forecast crosses contract boundary")
-        btc = forecast.btc_features(bt, bp, at, 0, slope)[0]
-        x = np.column_stack((np.ones(len(y)), own, btc))
-        z = np.column_stack((x, y))
-        if stats is None:
-            stats = np.zeros((z.shape[1], z.shape[1]))
-            if prior is not None:
-                models = [ridge_fit(prior, k) for k in (1 + own.shape[1], x.shape[1])]
-        stats += z.T @ z
-        if models is not None:
-            predictions = [np.zeros(len(y)), *(x[:, :len(coef)] @ coef for coef in models)]
-            error = np.abs(np.array(predictions) - y)
-            loss[0] += (error**2).sum(1)
-            loss[1] += error.sum(1)
-    return stats, counts, loss
-
-
-def scores(losses, counts, source):
-    losses = np.stack(losses)
-    means = losses.sum(0) / counts["labels"]
-    daily_gain = 100 * (1 - losses[:, :, 2] / losses[:, :, 1])
-    if counts["labels"] != source["forecasts"] or counts["grid"] != source["grid"]:
-        raise ValueError("Forecast sample changed")
-    result = dict(counts)
-    result["dropped_after_decision"] = counts["valid_at_decision"] - counts["labels"]
-    for i, name in enumerate(("squared", "absolute")):
-        src = source[name]
-        avg = src["mean_loss"]
-        ref = [avg["no_change"], avg["quotes"], avg["with_bitcoin"][source["shifts_ms"].index(0)]]
-        np.testing.assert_allclose(means[i], ref, rtol=0, atol=0.00000051)
-        np.testing.assert_allclose(daily_gain[:, i], src["by_day"], rtol=0, atol=0.00051)
-        result[name] = {
-            "means_no_change_quotes_plus_btc": means[i].tolist(),
-            "gain_pct_vs_quotes": float(100 * (1 - means[i, 2] / means[i, 1])),
-            "days_better": int((daily_gain[:, i] > 0).sum()),
-        }
-    return result
-
-
 def monitor_counts(evidence):
     """Reconcile the stored block-level results, without regenerating the injections."""
     full = [row for row in evidence["rows"] if row["complete"]]
@@ -174,22 +113,10 @@ def monitor_counts(evidence):
 
 
 def main():
-    counts, gram, rows, losses = Counter(), None, [], []
-    source = read("recorder-forecast")
-    for day in recorder.DAYS:
-        rec = recorder.Recording.load(day)
-        rows.append(pairs(day, rec))
-        score = day >= "2026-10-24"
-        stats, daily, loss = forecast_day(rec, gram if score else None)
-        if score:
-            counts.update(daily)
-            losses.append(loss)
-        gram = stats if gram is None else gram + stats
-        del rec
+    rows = [pairs(day, recorder.Recording.load(day)) for day in recorder.DAYS]
     result = {
         "schema": "timing-review-anchor-v1",
         "pairs": pair_counts(np.concatenate(rows), read("order")["pairs"]),
-        "forecast": scores(losses, counts, source),
         "monitor": monitor_counts(read("recorder-monitor")),
     }
     path = Path("reports/timing-review/anchor.json")

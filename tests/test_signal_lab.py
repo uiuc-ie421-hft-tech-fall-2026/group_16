@@ -1,16 +1,11 @@
 """Small, deterministic tests. No network, vendor files or historical recordings required."""
 
-import gzip
-import json
-from pathlib import Path
-from tempfile import TemporaryDirectory
 import unittest
 import numpy as np
 import pandas as pd
 
 from tools.signal_lab import recovery as r, stress as s
 from tools.speed_bump.hy_lead_lag import hy_by_hour
-from tools.speed_bump.live_analysis import Run
 
 
 class StressTests(unittest.TestCase):
@@ -95,28 +90,6 @@ class StressTests(unittest.TestCase):
         a = s.estimates(v, np.array([2, 2, 8]), np.array([2, 8]), np.array([[2, 0], [1, 1], [0, 2]]))
         np.testing.assert_allclose(a[:, 0], [6, 5, 6, 8])
         np.testing.assert_array_equal(s.draws(7, 15), s.draws(7, 15))
-
-
-class ReceiptTests(unittest.TestCase):
-    def test_sleep_cutoff_is_permanent_even_if_wall_clock_recovers(self):
-        with TemporaryDirectory() as tmp:
-            folder = Path(tmp)
-            filename = "capture-fixture.jsonl.gz"
-            with gzip.open(folder / filename, "wt") as stream:
-                for i, drift in enumerate([0, 2_000_000, 0]):
-                    row = {
-                        "source": "binance",
-                        "receive_utc_us": i * 1000000 + drift,
-                        "receive_monotonic_ns": i * 1000000000,
-                        "message": {"e": "aggTrade", "T": i, "E": i, "p": 42},
-                    }
-                    stream.write(json.dumps(row) + "\n")
-            (folder / "meta.json").write_text(
-                json.dumps({"files": [filename], "contracts": [{"up_token": "a"}]})
-            )
-            run = Run(folder)
-            self.assertEqual(run.counts["records_after_first_sleep"], 2)
-            self.assertEqual(len(run.price), 1)
 
 
 class RecoveryTests(unittest.TestCase):

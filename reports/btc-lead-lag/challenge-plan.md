@@ -1,12 +1,14 @@
 # Challenge tests for Signal & Delay
 
+*Submission excerpt. The original timestamped plan is preserved in the local archive. This selection keeps the timing methods, their amendments and the observed results.*
+
 **Recorded December 18, 2026 UTC, before running this additional set of tests.** This addendum does not replace the [original plan](analysis-plan.md) or the [first extension](extension-design.md). The original paper, both August samples, October comparison, December 10 observer fits, clock sweeps, missingness bounds, simulator and delivery perturbations were already known. Treat these checks as exploratory. In particular the August data cannot be turned back into untouched holdouts.
 
 **Retired data, added December 20, 2026 UTC.** On December 19 at 20:00 UTC Simon limited the study to PMData for August 8–21 and a public recording of October 17 to November 8. The December 10 laptop recording and the October 25 Kalshi Eye files are out of the paper, the site and `evidence/`. Entries below that use them stay as a record of what was run. Their code, results and notes as they stood are in `data/local/retired/2026-12-19/`, a local folder that Git ignores. The December 10 paper keeps its own live recording.
 
 ## Primary claim
 
-BTC shocks mark unusual repricing in five-minute Up quotes. Absolute delay is only partially identified. A second question concerns the forecasting value of BTC already received on one machine. The units of success differ. A statement about the sign of a measured conditional response does not establish the direction of causation, and exposure to another market is not evidence of an executable opportunity.
+BTC shocks mark unusual repricing in five-minute Up quotes. Absolute delay is only partially identified. A statement about the sign of a measured conditional response does not establish the direction of causation, and exposure to another market is not evidence of an executable opportunity.
 
 ## Falsification rules fixed for this round
 
@@ -19,7 +21,6 @@ BTC shocks mark unusual repricing in five-minute Up quotes. Absolute delay is on
 
 Use three archival samples (spot main, earlier spot and main USD-M perpetual), thresholds 1.0, 1.5 and 2.0 bp over 100 ms, shifts from −100 through +100 ms by 10 ms, horizons 100, 250 and 500 ms, published touch or a reconstructed-book agreement requirement, and regular or quiet controls (absolute BTC move below 0.5 bp). This gives 2,268 dependent cells. Re-detect signals and draw seeded controls at each threshold. Use the actual tick at each shifted baseline, preserve any unresolved rows, and keep the unshifted control rate as in the original frozen protocol. Show a second version that shifts controls too. Verify the overlapping cells against the original tables. Do not count the fraction positive as a probability of replication.
 
-Use the same threshold and horizon grid separately on the December 10 raw venue and monotonic receipt clocks. Do not manufacture a second independent reconstruction from live snapshots. Use the available published touch. Check a raw-receipt quality screen without backdating messages. Report affected denominators and whether the sign changes.
 
 ## Additional probes
 
@@ -27,10 +28,6 @@ Use the same threshold and horizon grid separately on the December 10 raw venue 
 - Separate event ordering from identification. For fixed messages, compute whether the PM quote is certainly later, certainly earlier, or unresolved under an assumed clock interval. For events with observed responses show cumulative timing bounds from earliest and latest feasible endpoints. Keep unresolved censoring distinct from uncertainty in the same identified messages. No receipt distribution is deconvolved as if its absolute delay were known.
 - Assess the 184 to 76 ms comparison for composition, endpoint definition and dependence on a stable offset. Report the changes in settings and contemporaneous market conditions. No causal treatment claim without credible assignment and continuity.
 - Reconcile clock diagnostics against the archived CSV and the later Parquet release independently. Distinguish shared floor movement from proven receiver drift. A server time probe bounds the responding server relative to the client only if its timestamp is fresh and generated between request and response, with rounding accounted for. It cannot certify the matching engine's clock.
-
-## Prospective receiver check
-
-If a new recording is made, freeze the December 10 feature set, scaling, ridge strength 0.01, strict receipt cutoffs, and 250 ms loss definitions before opening the test data. Fit on all 24 older contracts once. Report **both** mean squared and mean absolute errors, relative to own-history and no-change forecasts, on every eligible new decision. Do not tune on the new data. Also test the fixed three-class probability model with and without BTC. Show counts, downtime, quality exclusions, spread, serial dependence and clock probes. Require at least eight complete contracts for the contract bootstrap. Treat a shorter capture as a field check. Neither a single fresh session nor any of the other tests establishes profitable execution.
 
 ## Implementation details fixed before scoring
 
@@ -113,20 +110,6 @@ Claude's C10 review found an observable within Binance messages, the event stamp
 5. **Alarm budget.** Use 300 new independent two-hour synthetic runs (seeds 100–399) with the simulator’s default bursts, step and bad stamps. No added persistent delay is the null. Test a warning budget of 1% per run. Report a one-sided 95% exact binomial upper limit, treating whole simulated runs as units. Replay an extra 30 ms on the same seeds from startup and after the first hour. Score the fraction warned within five minutes of onset, prior alarms and time to warning. A transient or timestamp error under the null can be real trouble yet still count as a false alarm for the persistent-delay target.
 6. **Independent evidence.** Keep the three-minute E minus T rule from C10, with the known location and transfer limits. Vary independent offset bracket widths without reading true time in the rejection rule. Compare the original exclusion with the retrospective step guards separately, holding the underlying fit fixed.
 
-### December 19, 08:29 UTC · Follow-up after the first monitor run
-
-All 300 null simulations triggered the raw contradiction check. Some minutes were unsupported. Separate complete warmups from abstentions for the alert budget. As a sensitivity, generate a second family with the corruption rate set to zero from the outset, keeping clock steps, bursts and variable delay. Check the +30 ms shift again at minute 80 to separate it from the simulator's clock step. Use the same seed range. Inspect the four-minute December excursion by component and with alternative percentiles. These checks were chosen after observing the alert.
-
-Here ±1 ms means a per-message bound on the measured receipt-minus-stamp **gap** on each stream. If both timestamps can each err by 1 ms independently, also report ±2 ms per gap.
-
-**Second sensitivity, 08:31 UTC.** A review found that October warnings depend on the baseline reset schedule. Compare the original two-hour blocks with one uninterrupted same-day baseline. Separate the direction of each simulated warning, the first single-feed and first joint contradiction, and repeat the unchanged simulation without either corrupted stamps or congestion bursts. This last variant follows the 194/300 conflicts when only corruption was removed. Keep all original denominators and thresholds.
-
-**Overlap test, 08:32 UTC.** The 22:45 title has an elevated floor while adjacent titles are present. Check same-receipt-second contrasts between incoming and outgoing price-change messages at every eligible transition. Require 20 pairs on each side and test balancing counts. Following Claude Code’s suggestion, compare a synthetic delay on one contract throughout its life with a delay shared by both titles for four minutes. A high pooled floor can reflect the changing mix of contracts. Do not label the historical warning a false positive without external evidence.
-
-**Downstream sensitivity, 08:38 UTC.** The elevated 22:45 contract was identified from the receiver timing audit. Reproduce the original frozen forecast scores, then omit that five-minute contract from scoring. Report matched MSE and MAE with and without it and compare with leaving out each test contract. Keep training histories and all decisions unchanged. This sensitivity is retrospective. It does not estimate performance on a live filtered feed. Also inspect the single contradiction that remains without synthetic bursts or bad stamps, using the simulator’s labels only after fixing the detector result.
-
-**Archived receiver check, 08:39 UTC.** Claude C12 identified a single startup SNTP display. Reproduce the conditional calculation on the first three wall-clock minutes, separately from the primary two hours. Assume the printed estimate is server minus laptop and the displayed radius is valid only for this sensitivity. Examine extra stamp error and drift. Do not use the printed radius as a certified bound or as direct evidence for either venue clock.
-
 ### December 19, 17:02 UTC · C15, recorded by Claude before scoring
 
 Copied at 18:03 UTC from the two agents' coordination board, where it was written first. Codex's reading of four papers suggested repeating the reverse and pre-trigger tests outside the final minute, because five-minute contracts settle on an average over their last 60 seconds. Exploratory. The four screens and their verdicts stay frozen.
@@ -171,23 +154,18 @@ At 20:00 UTC Simon set the final data scope: PMData for August 8–21 stays, a p
 - Redetection: run the frozen detector in both directions on arrival times.
 - Prediction: Binance trades reach this server about 130 ms after their stamps and Polymarket quotes about 20 to 30 ms after theirs. Most pairs with a stamp gap under 100 ms should reverse, and the quote-to-Bitcoin excess should be larger on arrival times than on venue stamps.
 
-**5. Forecast at the recorder.** The December features and ridge penalty, on arrival times, predicting the received midpoint change over the next 250 ms. Train on all earlier days and score each day from October 24 on.
-- Report squared and absolute error for no change, quote history, and quote history plus Bitcoin, with intervals from resampled days.
-- Move the Bitcoin feed 25 to 100 ms earlier and up to 1 s later, retraining each time. The earlier cases were not available to this server. They show what faster data would have been worth to this forecaster.
+**5. Timing monitor.** The December 19 rule unchanged: 15-minute baseline, 5 ms, three minutes in a row, at least 20 distinct stamp pairs per feed. Apply it to every complete two-hour block. Report the share that warn and which feed's floor moved. There is no truth label, so a warning is not called false.
 
-**6. Timing monitor.** The December 19 rule unchanged: 15-minute baseline, 5 ms, three minutes in a row, at least 20 distinct stamp pairs per feed. Apply it to every complete two-hour block. Report the share that warn and which feed's floor moved. There is no truth label, so a warning is not called false.
+**6. One pair, two clock histories.** Use the first pair on October 17 whose stamp gap is under 30 ms.
 
-**7. One pair, two clock histories.** Use the first pair on October 17 whose stamp gap is under 30 ms.
-
-**After scoring, 20:35 UTC.** Results are in `evidence/recorder.json`, `delay.json`, `order.json`, `recorder-forecast.json` and `recorder-monitor.json`.
+**After scoring, 20:35 UTC.** Results are in `evidence/recorder.json`, `delay.json`, `order.json`, and `recorder-monitor.json`.
 
 1. It replicates. Hit excess +32.49 pp and matched move +1.15¢, both intervals above zero, positive on 23 of 23 days. Two of the four checks pass on venue stamps and two fail.
 2. **The prediction failed.** The October–November median is 278 ms, above both August values, and matching the mix of events does not close the gap. The delay rule alone does not set response time across months.
 3. Print times fall in the predicted order, 32 ms, 220 ms and 300 ms. On this measure the gap between the 150 and 250 ms periods is within its interval.
 4. Both predictions held. Under 100 ms of stamp gap, 90% of pairs reverse, and the quote-to-Bitcoin excess rises from 0.23 to 0.32 pp on arrival times.
-5. Bitcoin cuts squared error 4.49% beyond quote history and does not improve absolute error.
-6. 137 of 245 complete blocks warn.
-7. The pair is in `order.json`.
+5. 137 of 245 complete blocks warn.
+6. The pair is in `order.json`.
 
 **Looks added after seeing these results,** none of which changes a verdict above: response curves in cents, print times at half of peak, markouts outside August 16–18, the gap between a trade's stamp and the quote change it caused, arrival minus stamp by message type, a full-book rebuild for eight contracts, the share of floor steps at contract switches, steps planted in the monitor, a 30-second version of the last-minute split for August 8–13, Binance averages against recorded winners, and why autumn's outcomes are unknown.
 

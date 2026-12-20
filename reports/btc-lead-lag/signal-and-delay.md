@@ -2,7 +2,7 @@
 
 When Bitcoin jumps on Binance, Polymarket’s five-minute Bitcoin quotes tend to move the same way within a second. This holds in August and again in autumn. How fast they follow, and sometimes which moved first, depends on whose clock you read.
 
-IE 421 · High-Frequency Trading Technology · Final project · December 2026
+IE 421 · Group 16 · Shuming Zhao, Haohan Li, Sisi Chen, Chaozhi Geng · December 2026
 
 **How far Polymarket’s price moves after a Bitcoin shock, in cents**
 
@@ -24,7 +24,7 @@ One archive covers both sides of a rule change. One recorder puts both markets o
 | Polymarket quotes | PMData archive: every order-book change [1] | Public recording: every change with its best prices [2] |
 | Binance trades | Binance’s own daily files [3] | Logged by the same server as the quotes |
 | Clocks | Each venue’s own stamps | Each venue’s stamps, plus one arrival clock for both |
-| Used for | The August 17 rule change, the long list of checks | Repeating the result, arrival order, forecasts, the clock alarm |
+| Used for | The August 17 rule change, the long list of checks | Replication, arrival order and the clock alarm |
 | Cannot show | Which message a trader would have seen first | Where the server was, or the effect of a rule change |
 | Bitcoin shocks | 7,460 over 14 days | 12,642 over 23 days |
 
@@ -133,7 +133,7 @@ August is uneven. August 19–21 were volatile and supply 92% of the main sample
 
 ## How wrong could the clocks be?
 
-It depends on the kind of error. August’s main result bears any pattern of errors up to 130 ms. Autumn’s bears 50 ms.
+With a separate shift for each matched set, the hourly 95% band stays above zero through ±130 ms in August’s main sample and ±50 ms in autumn.
 
 **Matched move if every set had its own worst-case clock error, in cents**
 
@@ -144,9 +144,9 @@ Each matched set holds one shock and its controls. The worst case picks, for eve
 | First error at which | Aug 14–21 | Aug 8–13 | Oct 17–Nov 8 |
 |---|---|---|---|
 | The estimate falls by half | ±70 ms | ±45 ms | ±30 ms |
-| Its 95% band reaches zero | ±135 ms | ±85 ms | ±55 ms |
+| Hourly 95% band reaches zero | ±135 ms | ±85 ms | ±55 ms |
 | The estimate itself reaches zero | ±145 ms | ±105 ms | ±65 ms |
-| The band reaches zero, redrawing whole days | ±135 ms | ±85 ms | ±50 ms |
+| Daily 95% band reaches zero | ±135 ms | ±85 ms | ±50 ms |
 
 ### The kind of error matters more than its size
 
@@ -245,7 +245,7 @@ Could a clock error fake the shorter move? Let the quote clock be off by up to 1
 
 ## The hold does not set the speed on its own
 
-In autumn the hold was 150 ms, between August’s two. The prediction, written down before scoring, was a median response between 75 and 184 ms. The answer was 278 ms.
+For autumn’s 150 ms hold, we predicted a median between the August 14–18 values of 75 and 184 ms (page 9). We recorded that range before scoring. The median was 278 ms.
 
 **Median time to the first matching quote, by day, in ms**
 
@@ -382,29 +382,6 @@ Nor are quotes simply busier near a shock, because moves against it are no more 
 
 > Distance can show that a story about delays is wrong. It cannot say which part is wrong.
 
-## Bitcoin’s forecasting value halves in about 150 ms
-
-Use only what the server had received. Forecast how Polymarket’s midpoint will change over the next 250 ms, first from past quotes and then with past Binance trades added.
-
-**Cut in squared forecast error from adding Binance trades, in percent**
-
-*How much later each Binance trade reaches the forecaster than it reached this server, in ms. The model is retrained each time. Negative values show what a faster feed would have added. Shading is a 95% band for the whole line.*
-
-| Average error | Predict no change | Past quotes | Quotes + Binance | Effect of Binance | Better days |
-|---|---|---|---|---|---|
-| Squared, ¢² | 1.615 | 1.542 | 1.472 | −4.49% | 16 of 16 |
-| Absolute, ¢ | 0.404 | 0.420 | 0.423 | +0.57% | 11 of 16 |
-
-Binance trades cut squared error by 4.49% (2.98 to 5.99) and help on all 16 scored days. If they arrive 150 ms later the gain is 2.3%, and after half a second it is 0.2%.
-
-### The answer depends on the error you care about
-
-On absolute error Binance does not help (+0.57%, −0.98 to 2.11), and predicting no change beats both models. The reason is that 77% of quarter-second changes are exactly zero. Squared error rewards catching rare large moves. Absolute error punishes every small wrong guess. Choose the error measure before choosing a model.
-
-*3,853,105 forecasts from October 24 to November 8, or 74% of all quarter-seconds. The rest lack a fresh two-sided quote for the second before or the quarter-second after. Each day is scored by a model trained on all earlier days. Ridge regression with settings fixed in advance: quote and Bitcoin changes over 50 to 1,000 ms, spread, quote age, activity, price and time left. Intervals redraw whole days.*
-
-> This is a statement about forecasting one server’s feed. It includes no orders, fees, queues or fills, so it says nothing about profit.
-
 ## An alarm for clock steps, and its blind spot
 
 Each minute, note the fastest deliveries of each feed: arrival minus stamp, first percentile. If the gap between the two feeds moves by more than 5 ms for three minutes, raise a warning.
@@ -462,7 +439,7 @@ The public files stop at 23:00 UTC on 20 of 23 days. Another 9 hours are nearly 
 
 The August archive has no arrival times for Binance, so its two venue clocks cannot be compared. It also has no link between trades and fills. On four August days, 906,650 of 1.83 million trade reports have a quote change of the same price and size within a second, and some of those are cancellations.
 
-## Eleven ways to get signal from noise
+## Ten ways to separate signal from noise
 
 Each technique answers one question. The last column matters most: what the technique leaves open.
 
@@ -471,20 +448,19 @@ Each technique answers one question. The last column matters most: what the tech
 | Matched controls | Is the move larger than usual? | Yes: +3.96¢ in August, +1.15¢ in autumn | Why they move together |
 | Redrawing whole hours | Could a few busy hours explain it? | No: every main interval is above zero | Errors shared by all hours |
 | Equal weight per day | Does one wild day drive it? | No: positive on 37 of 37 days | Days not sampled |
-| Worst-case clock errors | How wrong could the clocks be? | Up to 130 ms in August, 50 ms in autumn | How wrong they were |
+| Worst-case clock errors | What shift does the hourly band tolerate? | Up to 130 ms in August, 50 ms in autumn | How wrong they were |
 | Worst-case missing data | Could missing quotes hide a zero? | Not where both sides were quoted just before | Moments without a two-sided quote |
 | Every reasonable setting | Did one choice make the result? | No: 2,268 of 2,268 are positive | Choices nobody listed |
 | Falsification checks | Does it find effects where none belong? | Yes: just before the shock and in reverse | Which explanation is right |
 | Planted lags | Would it time a known lag? | 85% within 25 ms, or 3% with a 100 ms clock error | The real lag |
 | A second clock | Does order depend on the clock? | Yes: 19% of pairs reverse | Which clock is closer to the truth |
 | Distance | Could the news arrive in time? | Not always: 8.6 and 2.9 points more than chance are too quick | Which part of the story is wrong |
-| A delayed feed | What is earlier news worth? | 4.5% less squared error, 2.3% if 150 ms late | Other servers and feeds |
 
 ### How they fit together
 
-The first three establish that there is a signal. The next three ask whether errors, gaps or choices could have produced it. The falsification checks then limit what may be claimed, and the last four measure how far its timing can be trusted.
+The first three establish that there is a signal. The next three ask whether errors, gaps or choices could have produced it. The falsification checks then limit what may be claimed, and the last three measure how far its timing can be trusted.
 
-The order also matters. Rules, thresholds and predictions were written down before scoring wherever possible, and later additions are labelled. Without that discipline, eleven techniques would mean eleven chances to find something by luck.
+The order also matters. Rules, thresholds and predictions were written down before scoring wherever possible, and later additions are labelled. Trying many techniques makes it easier to find a result by chance.
 
 > Averaging removes random noise. It leaves a constant clock error, a changed timestamp and missing data untouched. Each of those needs its own test.
 
@@ -506,11 +482,10 @@ These follow from what went wrong, or could have gone wrong, in this study. Any 
 |---|---|---|
 | Two clocks for every message | recorder.py | 2, 3 |
 | Stamp meaning and arrival order | stamp_order.py | 11, 12 |
-| Alarm on the fastest deliveries | recorder_monitor.py | 16 |
+| Alarm on the fastest deliveries | recorder_monitor.py | 15 |
 | Error budget and missing data | stress.py, bounds.py, review.py | 6, 7, 10 |
 | Planted lags and simulations | injection.py, recovery.py | 13 |
 | Distance between the venues | travel.py | 14 |
-| Effect of a slower feed | recorder_forecast.py | 15 |
 
 ### Reproducing this paper
 
@@ -548,4 +523,4 @@ The two records differ in month, collector and rules, so a difference has many p
 
 *The settlement comparison on page 2 was prompted by A. Soler Gonzálvez, The Magic Window (working paper, 2026).*
 
-*AI assistance. Codex and Claude Code wrote and cross-checked the code, ran the analyses and drafted text. Codex built most of the August extension and the interactive reader. Claude Code built the autumn analysis, the clock checks and this version of the paper. Each then recalculated the other’s main results with separate code.*
+*AI assistance. Codex and Claude Code wrote and cross-checked the code, ran the analyses and drafted text. Codex built most of the August extension and the interactive reader. Claude Code built the autumn analysis and the clock checks and drafted the paper. Each recalculated the other’s main results with separate code. Codex edited this edition.*

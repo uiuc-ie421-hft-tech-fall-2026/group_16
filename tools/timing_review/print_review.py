@@ -1,4 +1,5 @@
 """Typeset the exploratory supplement with ReportLab. Run from the trusted project root."""
+from argparse import ArgumentParser
 import json
 from pathlib import Path
 from reportlab.pdfgen.canvas import Canvas
@@ -15,7 +16,22 @@ assert m['first_nonpositive_pct'][60]==95 and m['first_lower_includes_zero_pct']
 assert w['comparisons']['250_all']['independent']['min_gap_ms']==294.248
 assert d['baseline_restriction']['shocks']==8952 and a['pairs']['quote_first_first_qualifying']==1407
 assert s['comparisons']['250_all']['independent']['min_gap_ms']==282.297
-fonts=next(Path('.venv/lib').glob('python*/site-packages/matplotlib/mpl-data/fonts/ttf'))
+quoted=read('../btc-lead-lag/evidence/review.json')['quoted']['autumn']['at_0_ms']
+assert quoted['shocks']==9546 and round(quoted['worst_pp'][0],2)==31.97
+assert d['baseline_restriction']['no_eligible_control']==594
+assert round(d['baseline_restriction']['worst_pp'][0],2)==32.39
+assert a['monitor']['no_warning_through_window']==114 and a['monitor']['caught'][2]==114
+parser=ArgumentParser(description=__doc__)
+parser.add_argument('--fonts',type=Path,help='Directory containing DejaVu Sans, Bold and Mono TTF files')
+fonts=parser.parse_args().fonts
+if fonts is None:
+    fonts=next(Path('.venv/lib').glob('python*/site-packages/matplotlib/mpl-data/fonts/ttf'),None)
+if fonts is None:
+    try:
+        from matplotlib import get_data_path
+    except ImportError:
+        parser.error('Use --fonts to point to the DejaVu font directory')
+    fonts=Path(get_data_path())/'fonts'/'ttf'
 for alias,fn in [('regular','DejaVuSans'),('bold','DejaVuSans-Bold'),('mono','DejaVuSansMono')]:
     pdfmetrics.registerFont(TTFont(alias,str(fonts/(fn+'.ttf'))))
 out=root/'timing-review.pdf'
@@ -80,7 +96,7 @@ table(379,["2026 · UTC","Shocks","Known hits / scored","Excess","Matched move",
 para(490,"Excess is the difference in observed hit rates, in percentage points (pp). The move in cents uses complete matched sets and subtracts an earlier trend. Positive daily averages refer to that measure. Three dates supply 92% of the August 14–21 shocks.",size=9.6,step=14,limit=525)
 subhead(557,"Why arrival order cannot settle the question")
 para(578,"The autumn server recorded both feeds. Among pairs selected to put the Binance stamp first, 1,564 quotes arrived first. Holding quotes fixed and using the first qualifying Bitcoin print in the lookback instead of the last print at the grid gives 1,407 reversals (17.47%). The 1.95 pp difference is measurable. Physical order remains uncertain.",limit=631)
-note(652,"What the falsification checks rule out","The pre-trigger and reverse tests fail in every sample. A claim that Bitcoin always leads would ignore earlier price changes, shared information, stamp conventions and differences in delivery. The remaining pages test how far the narrower measurement claim goes.",81)
+note(652,"What the falsification checks rule out","The pre-trigger and reverse tests fail in every sample. A claim that Bitcoin always leads would ignore earlier price changes, shared information, stamp conventions and differences in delivery. The following pages test sensitivity to missing quotes and clock offsets.",81)
 
 page(2,"02   /   Missing outcomes × constant clock shift","When do unobserved quotes matter?",
      "In autumn, the measured hit excess is +32.49 pp. Across all 12,642 shocks in recorded contracts, allowing every unknown outcome to work against the result gives −3.56 pp. The sign for that larger population depends on how missing outcomes are treated.")
@@ -139,15 +155,15 @@ def item(y,title,body,height):
 item(199,"01   A finer clock search changes the autumn threshold",
      "Allow each matched set its own worst shift and measure the move in cents. On the original 5 ms grid, the lower band first reached zero at ±60 ms in autumn. Including between-grid timestamps moves that boundary to ±55 ms by hour and ±50 ms by day. At ±55 ms the hourly estimate is still +0.120¢. This is a different test from the shared shift on page 2.",74)
 item(282,"02   Event order depends on which pairs are admitted",
-     "The reported trade-minus-quote gap fell from 107 to 20 ms among quote-first candidate matches. Allowing both orders within 400 ms gives +54 to −8 ms. The matching statistic moved. An exact 87 ms correction to venue timestamps is unsupported.",64)
-item(352,"03   The autumn timing prediction failed",
-     "In the August 14–18 comparison around the 11:00 UTC change on August 17, the estimated median first tick fell from 184 to 75 ms. Autumn’s 278 ms fell outside that predicted range. The 252 ms median across completed pairs instead starts at a specific trade and omits unanswered shocks.",64)
-item(422,"04   Choice of controls and benchmark matters",
+     "The reported trade-minus-quote gap fell from 107 to 20 ms among quote-first candidate matches. Allowing both orders within 400 ms gives +54 to −8 ms. The data give no unique correction to venue timestamps.",64)
+item(352,"03   Autumn’s first tick came later than the August range",
+     "In the August 14–18 comparison around the 11:00 UTC change on August 17, the estimated median first tick fell from 184 to 75 ms. Autumn’s 278 ms exceeded both values. The 252 ms median across completed pairs instead starts at a specific trade and omits unanswered shocks.",64)
+item(422,"04   Controls and settlement windows affect the comparison",
      "All 37 daily matched moves are positive under the original non-shock draw. Requiring a quiet Bitcoin return leaves 34 positive dates out of 36 supported dates. For August 14–21, matching the averaging window reduces Binance disagreements from 238 to 110 out of 2,019. Recorded Chainlink averages agree on all 2,019 comparable contracts.",74)
 item(505,"05   An alarm can detect a change and miss a constant offset",
-     "A planted 10 ms step triggered 114 of 114 blocks selected for no prior warning through minute 70. Adding 30 or 60 ms throughout each block changed none of 245 verdicts. Clock bounds need independent evidence. A quiet alarm cannot certify them.",64)
-item(575,"06   The forecast result depends on the loss function",
-     "On 16 scored dates, adding received Binance data to quote history reduced squared error by 4.49%. Absolute error increased 0.57%, with a band including zero. Predicting no change had the lowest mean absolute error. These are forecasts for the recorded feed.",64)
+     "A 10 ms step triggered an alarm in all 114 blocks originally quiet through minute 70. Adding 30 or 60 ms throughout each block changed none of 245 verdicts. Clock bounds need independent evidence. A quiet alarm cannot certify them.",64)
+item(575,"06   The starting quote and the control both affect eligibility",
+     "Of 12,642 autumn shocks, 9,546 had a valid two-sided quote at the start. Counting every later loss against the signal leaves +31.97 pp using pooled controls. Requiring a valid control in the same set removes 594 shocks. Weighting each of the remaining 8,952 sets equally gives +32.39 pp.",64)
 box(42,650,528,1,rule)
 text(42,666,"DATA AND REPRODUCTION",8.6,'mono',sub)
 links=[("PMData","https://huggingface.co/datasets/mileswangs/polymarket-btc-updown-5m-orderbook-tick-data"),("Binance","https://github.com/binance/binance-public-data#spot"),("Fahri-5","https://huggingface.co/datasets/Fahri-5/updown-5m-polymarket-raw"),("Polymarket rule history","https://docs.polymarket.com/changelog/predictions"),("RFC 7679 §3.7","https://www.rfc-editor.org/rfc/rfc7679.html#section-3.7")]
@@ -157,6 +173,6 @@ for title,url in links:
     span=pdfmetrics.stringWidth(title,'bold',9)
     c.linkURL(url,(x,792-688,x+span,792-674),relative=0,thickness=0)
     x+=span+18
-para(704,"See protocol.md, followup.md, audit.md and replication.md in the review folder. These exploratory checks reuse historical files. Code and review were assisted by Codex and Claude Code. Original study files remain separate.",size=9,step=12,limit=734)
+para(704,"See protocol.md, followup.md, audit.md and replication.md in the review folder. These exploratory checks reuse historical files. Code and review were assisted by Codex and Claude Code. See README.md for the analysis commands.",size=9,step=12,limit=734)
 c.save()
 print(out)

@@ -36,3 +36,12 @@ data/local/book_events.parquet
 datasets/
 artifacts/
 .DS_Store
+
+# Local research archive and exports
+/Archive/
+/Submission/
+/Local/
+/.claude/
+/COORDINATION.md
+/reports/demo-scripts/
+/reports/timing-review/edition/Signal-and-Delay.zip

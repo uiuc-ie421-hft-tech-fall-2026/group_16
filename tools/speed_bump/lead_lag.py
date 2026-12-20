@@ -19,9 +19,9 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 
 from tools.fetch_speed_bump_data import days
-from .run import THRESHOLD_BPS
 from .tape import PRICE_UNIT, SECOND, STEP, book_states, exact, integer_columns, load_markets, load_reference
 
+THRESHOLD_BPS = 1.5
 OFFSETS_MS = (-100, -50, 0, 50, 100)
 HORIZONS_MS = (100, 250, 500, 1000)
 PROFILE_MS = tuple(range(-1000, 1001, 50))

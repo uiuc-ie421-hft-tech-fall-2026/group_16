@@ -1,8 +1,6 @@
-# December 10 baseline excerpt
+# Timing questions from the December 10 baseline
 
-For historical context only. See defense.md for the revised evidence.
-
-## 9. The professor's questions
+This historical excerpt explains the original questions. See the [current discussion](defense.md) for answers using the final recordings.
 
 | Question (paraphrased) | Evidence in this study | Status |
 | --- | --- | --- |
@@ -11,4 +9,3 @@ For historical context only. See defense.md for the revised evidence.
 | **List every timestamp from both venues.** | Section 3.2 and the [timestamp audit](timestamp-audit.md): Binance `T` (and `E` live); Polymarket `timestamp`; PMData receipt; Chainlink observation, validity and receipt times; the laptop's wall-clock and monotonic receipt. Order-receipt, matching, send and NIC times are not available. | Complete for the available fields. |
 | **A receipt time belongs to one observer.** | The live recorder scores the same events on venue and receipt clocks, matches shocks across the two, and measures each feed's receipt delay (Section 7). | One two-hour run in Champaign. A second recorder elsewhere is the next step. |
 | **Use the prior IE 421 work on AWS, PTP and hardware timestamps.** | AWS's enhanced Time Sync Service gives supported Linux EC2 instances a local PTP hardware clock with microsecond-level accuracy, and its ClockBound daemon reports error bounds. A prior IE 421 project built a distributed recorder for crypto exchange feeds with nanosecond-accuracy timestamping. Recorders near Tokyo and London on such clocks would put both feeds on one bounded timebase at each site. | Not run: no cloud deployment within the project's scope. Proposed as the validation design. |
-

@@ -5,16 +5,17 @@ import json
 import re
 from pathlib import Path
 from shutil import copyfile
+from tools.timing_review import reader as reader_data
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 
 from .provenance import DATASETS, digest, load, EVIDENCE, ROOT
 
-SITE = ROOT / "signal-lab" / "dist"
 REVIEW = Path("reports/timing-review")
+SITE = REVIEW / "edition"
 
 
 def check_autumn(r, baseline):
-    """The autumn files must describe the same shocks, pairs and forecasts, and both August programs must agree."""
+    """The autumn files must describe the same shocks and pairs, and both August programs must agree."""
     v, days = r["recorder"]["venue"], r["delay"]["days"]
     autumn = sum(d["shocks"] for d in days if d["day"] >= "2026-10")
     if not autumn == v["shocks"] == sum(d["shocks"] for d in v["days"]["days"]) == v["missing"]["shocks"]:
@@ -37,10 +38,6 @@ def check_autumn(r, baseline):
         raise ValueError("Monitor warnings do not add up")
     if any(watch["planted_constant"]["changed_verdicts"]):
         raise ValueError("A constant delay now changes a monitor verdict")
-    forecast = r["recorder-forecast"]
-    for loss in ("squared", "absolute"):
-        if len(forecast[loss]["by_day"]) != len(forecast["scored_days"]) or len(forecast[loss]["gain_pct"]) != len(forecast["shifts_ms"]):
-            raise ValueError("Forecast days or shifts are missing")
 
 
 def missing_map(hours, days, autumn):
@@ -65,6 +62,10 @@ def missing_map(hours, days, autumn):
 
 def gather():
     manifest = load(EVIDENCE / "provenance.json")
+    for key, directory in (("research_files", ROOT), ("timebase", Path("reports/timebase/pmdata-aug2026"))):
+        for name, expected in manifest[key].items():
+            if digest(directory / name) != expected:
+                raise ValueError(f"File differs from documented inputs: {name}")
     result = {"provenance": manifest}
     for key in DATASETS:
         f = EVIDENCE / (key + ".json")
@@ -153,7 +154,12 @@ ASSETS = (
     "delay.js",
     "clocks.js",
     "checks.js",
-    "forecast.js",
+    "orderbook-3d.html",
+    "vendor/three.min.js",
+    "vendor/OrbitControls.js",
+    "vendor/LICENSE-three.txt",
+    "sensitivity.html",
+    "timing-review.pdf",
     "evidence.js",
     "signal-and-delay.pdf",
 )
@@ -166,7 +172,7 @@ def version_assets(site):
         return
     html = page.read_text()
     for name in ASSETS:
-        if not name.endswith((".css", ".js", ".svg")):
+        if "/" in name or not name.endswith((".css", ".js", ".svg")):
             continue
         version = digest(site / name)[:12]
         pattern = r'((?:src|href)=")' + re.escape(name) + r'(?:\?v=[0-9a-f]+)?"'
@@ -192,22 +198,52 @@ def package_site(site, destination):
     print("Verified offline archive", destination)
 
 
-def main():
-    parser = ArgumentParser(description=__doc__)
-    parser.add_argument("--site", type=Path, default=SITE)
-    parser.add_argument("--include-pdf", action="store_true")
-    parser.add_argument("--zip", type=Path, nargs="?", const=ROOT / "signal-lab-offline.zip")
-    args = parser.parse_args()
+def refresh(site):
+    """The redesigned UI is the only source of the bundled static assets."""
     data = gather()
-    args.site.mkdir(parents=True, exist_ok=True)
+    site.mkdir(parents=True, exist_ok=True)
+    if site.resolve() != SITE.resolve():
+        for name in ASSETS:
+            if name not in ("evidence.js", "signal-and-delay.pdf", "timing-review.pdf"):
+                (site / name).parent.mkdir(parents=True, exist_ok=True)
+                copyfile(SITE / name, site / name)
     payload = json.dumps(data, allow_nan=False, ensure_ascii=False, separators=(",", ":"))
-    (args.site / "evidence.js").write_text("window.EVIDENCE = " + payload + ";\n")
-    if args.include_pdf:
-        copyfile(ROOT / "signal-and-delay.pdf", args.site / "signal-and-delay.pdf")
-    version_assets(args.site)
+    (site / "evidence.js").write_text("window.EVIDENCE = " + payload + ";\n")
+    copyfile(ROOT / "signal-and-delay.pdf", site / "signal-and-delay.pdf")
+    copyfile(REVIEW / "timing-review.pdf", site / "timing-review.pdf")
+    reader_data.build(site)
+    version_assets(site)
+    terrain=site/"orderbook-3d.html"
+    html=terrain.read_text()
+    for asset in ("evidence.js", "vendor/three.min.js", "vendor/OrbitControls.js"):
+        html,n=re.subn(r'src="'+re.escape(asset)+r'(?:\?v=[0-9a-f]+)?"',
+                       f'src="{asset}?v={digest(site/asset)[:12]}"',html)
+        if n!=1:
+            raise ValueError(f"Missing 3D asset {asset}")
+    terrain.write_text(html)
+    for name in ASSETS:
+        if name.endswith(".html"):
+            for url in re.findall(r'(?:src|href)="([^"]*)"', (site/name).read_text()):
+                if url.startswith(("#","https://","mailto:")):
+                    continue
+                if url.split("?")[0].split("#")[0] not in ASSETS:
+                    raise ValueError(f"Missing local target in {name}: {url}")
+    return site
+
+
+def main():
+    parser=ArgumentParser(description=__doc__)
+    parser.add_argument("--site", type=Path, default=SITE)
+    parser.add_argument("--include-pdf", action="store_true", help="Retained for compatibility. Both PDFs are always included.")
+    parser.add_argument("--zip", type=Path, nargs="?", const=Path("Signal-and-Delay.zip"))
+    args=parser.parse_args()
+    site=refresh(args.site)
+    release=site/"SHA256SUMS.txt"
+    release.write_text("".join(f"{digest(site/name)}  {name}\n" for name in ASSETS))
     if args.zip:
-        package_site(args.site, args.zip)
-    print("Wrote verified study", args.site, len(payload), "characters")
+        dest=site/args.zip if args.zip==Path("Signal-and-Delay.zip") else args.zip
+        package_site(site,dest)
+    print("Verified dashboard",site)
 
 
 if __name__ == "__main__":

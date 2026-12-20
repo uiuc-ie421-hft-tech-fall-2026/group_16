@@ -18,6 +18,7 @@ class ReaderTests(unittest.TestCase):
         self.site = self.base / "site"
         self.site.mkdir()
         for name in build.ASSETS:
+            (self.site / name).parent.mkdir(exist_ok=True)
             (self.site / name).write_text("example")
         self.page = self.site / "index.html"
         self.page.write_text((build.SITE / "index.html").read_text())
@@ -64,7 +65,7 @@ class AgreementTests(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        names = ("recorder", "delay", "regimes", "order", "recorder-monitor", "recorder-forecast")
+        names = ("recorder", "delay", "regimes", "order", "recorder-monitor")
         cls.data = {k: build.load(build.EVIDENCE / f"{k}.json") for k in names}
         cls.baseline = {}
         for name, sub in (("main", ""), ("replication", "replication-aug08-13")):
@@ -92,7 +93,6 @@ class AgreementTests(unittest.TestCase):
         broken(("order", "pairs", "points_ms"), lambda x: x[:-1], "plotted pairs")
         broken(("recorder-monitor", "warned"), more, "do not add up")
         broken(("recorder-monitor", "planted_constant", "changed_verdicts"), lambda x: [0, 1], "constant delay")
-        broken(("recorder-forecast", "squared", "by_day"), lambda x: x[:-1], "days or shifts")
 
     def test_missing_map_must_match_the_autumn_result(self):
         tables = [build.load(build.REVIEW / name) for name in ("missing.json", "missing-days.json")]

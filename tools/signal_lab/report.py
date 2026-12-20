@@ -17,6 +17,7 @@ from .paperkit import BLUE, GREEN, MUTED, ORANGE, Paper, interval, number, pc, s
 ROOT = Path("reports/btc-lead-lag")
 SRC = ROOT / "evidence"
 OUT = ROOT / "signal-and-delay"
+AUTHORS = "Group 16 · Shuming Zhao, Haohan Li, Sisi Chen, Chaozhi Geng"
 paperkit.WASH[MUTED] = "#e6ecef"
 
 
@@ -63,7 +64,7 @@ def cover(p, E):
         "Signal & Delay | What survives clock ambiguity?",
         "When Bitcoin jumps on Binance, Polymarket’s five-minute Bitcoin quotes tend to move the same way within a second. This holds in August and again in autumn. How fast they follow, and sometimes which moved first, depends on whose clock you read.",
         "Binance trades, Polymarket quotes and the clocks between them",
-        "IE 421 · High-Frequency Trading Technology · Final project · December 2026",
+        f"IE 421 · {AUTHORS} · December 2026",
     )
     s = E["delay"]["shape"]
     curves = [
@@ -75,20 +76,20 @@ def cover(p, E):
         curves,
         [-500, 0, 500, 1000, 1500, 2000, 2500, 3000],
         [-2, 0, 2, 4, 6, 8, 10, 12],
-        "Milliseconds after the Binance trade, on the venues’ own clocks. Lines show the average move in Bitcoin’s direction, less the move at quiet moments in the same contract, with 95% shading. Heights depend on the days sampled.",
+        "Milliseconds after the BTC trigger on venue clocks. Lines show the average move in Bitcoin’s direction, less the move at control times in the same contract, with 95% shading. Heights depend on the days sampled.",
         112,
     )
     lost = [x["breaks"]["adverse"]["no_positive_lower"] - 5 for x in (E["stress"]["main"]["paired_stress"], E["recorder"]["venue"]["timing"])]
     p.items(
         [
-            ("The link repeats.", f"Within 250 ms of a shock, quotes move {number(main[0])}¢ more than at quiet moments in August and {number(fall[0])}¢ more in autumn. The average is positive on all 37 days (page 5)."),
-            ("It survives sizeable clock errors.", f"Give every matched group its own worst-case clock error. The effect stays clearly above zero for errors up to {lost[0]} ms in August’s main sample and {lost[1]} ms in autumn (page 6)."),
+            ("The link repeats.", f"Within 250 ms of a shock, quotes move {number(main[0])}¢ more than at control times in August and {number(fall[0])}¢ more in autumn. The average is positive on all 37 days (page 5)."),
+            ("It survives sizeable clock errors.", f"With a worst-case shift per set, the hourly band stays positive through ±{lost[0]} ms in August’s main sample and ±{lost[1]} ms in autumn. By day, autumn reaches zero at ±{E['recorder']['venue']['timing']['breaks_by_day']} ms (page 6)."),
             ("Its speed has no single answer.", "Quotes sped up the day Polymarket shortened its hold on incoming orders. In autumn, with a hold in between, they were slower than in either August period. The prediction written down beforehand was wrong (pages 9 and 10)."),
             ("Even the order can depend on the clock.", f"One server logged both feeds. In {number(E['order']['pairs']['quote_first'][0], 0)}% of pairs that the venue stamps put trade first, the quote reached it first (page 12)."),
         ],
         gap=4,
     )
-    p.call("Main result. Quotes follow trades in both seasons, and these clocks cannot fix the exact lag. Report a lag with the clock used, the message timed and the clock error it can survive.")
+    p.call("Main result. The association repeats in both seasons. The recordings cannot establish which market moved first. Each timing estimate depends on the clock and the event being timed.")
 
 
 def sources(p, E):
@@ -105,7 +106,7 @@ def sources(p, E):
             ["Polymarket quotes", "PMData archive: every order-book change [1]", "Public recording: every change with its best prices [2]"],
             ["Binance trades", "Binance’s own daily files [3]", "Logged by the same server as the quotes"],
             ["Clocks", "Each venue’s own stamps", "Each venue’s stamps, plus one arrival clock for both"],
-            ["Used for", "The August 17 rule change, the long list of checks", "Repeating the result, arrival order, forecasts, the clock alarm"],
+            ["Used for", "The August 17 rule change, the long list of checks", "Replication, arrival order and the clock alarm"],
             ["Cannot show", "Which message a trader would have seen first", "Where the server was, or the effect of a rule change"],
             ["Bitcoin shocks", f"{count(august)} over 14 days", f"{count(fall['shocks'])} over 23 days"],
         ],
@@ -189,13 +190,13 @@ def design(p, E):
     m = E["depth"]["markets"][0]
     p.page(
         "Method",
-        "Compare each shock with quiet moments in the same contract",
+        "Compare each shock with control times in the same contract",
         "Quotes move all the time. The question is whether they move more than usual, and in Bitcoin’s direction, right after a shock.",
     )
     p.items(
         [
             ("Find shocks.", "Every 50 ms, compare the latest Binance trade price with the one 100 ms earlier. A move of at least 1.5 basis points (0.015%) is a shock. The detector then waits five seconds."),
-            ("Pick controls.", "Draw three random moments from the same contract, each at least five seconds from any shock. They borrow the shock’s direction. Every number below is a shock’s value less its controls’ value."),
+            ("Pick controls.", "Draw up to three random moments from the same contract, each at least five seconds from any shock. They borrow the shock’s direction. Every number below is a shock’s value less its controls’ value."),
             ("Ask whether the quote moved.", "A hit is a move of at least one price tick in the shock’s direction within 250 ms. A quote that disappears or goes silent first leaves the outcome unknown (page 7)."),
             ("Ask how far it moved.", "Take the move from just before the shock to 250 ms after it. Subtract the move over the quarter second that ended 250 ms before the shock, so that a trend already under way does not count. A matched set needs unbroken quotes around the shock and at least one control."),
             ("State the uncertainty.", "Events in the same hour share one market. Intervals therefore redraw whole hours, 2,000 times."),
@@ -292,7 +293,7 @@ def errors(p, E):
     p.page(
         "Clock error",
         "How wrong could the clocks be?",
-        "It depends on the kind of error. August’s main result bears any pattern of errors up to 130 ms. Autumn’s bears 50 ms.",
+        "With a separate shift for each matched set, the hourly 95% band stays above zero through ±130 ms in August’s main sample and ±50 ms in autumn.",
     )
     if [s["breaks"]["adverse"]["no_positive_lower"] for s in study] != [135, 85, 55]:
         raise ValueError("The clock-error summary changed")
@@ -306,15 +307,15 @@ def errors(p, E):
         130,
     )
     p.p(
-        "Each matched set holds one shock and its controls. The worst case picks, for every set separately, the clock error that hurts the result most. No real clock would behave this way, so this is the strictest test a timing error can set. Limits rise in steps of 5 ms, and within each limit the search covers every possible error."
+        "Each matched set holds one shock and its controls. The worst case picks, for every set separately, the clock error that hurts the result most. One shift applies to a whole set. The search covers every shift within each 5 ms limit on the stored paths. It leaves the original matched sample fixed."
     )
     p.table(
         ["First error at which", *names],
         [
             [text, *(f"±{s['breaks']['adverse'][k]} ms" for s in study)]
-            for text, k in (("The estimate falls by half", "half"), ("Its 95% band reaches zero", "no_positive_lower"), ("The estimate itself reaches zero", "nonpositive"))
+            for text, k in (("The estimate falls by half", "half"), ("Hourly 95% band reaches zero", "no_positive_lower"), ("The estimate itself reaches zero", "nonpositive"))
         ]
-        + [["The band reaches zero, redrawing whole days", *(f"±{s['breaks_by_day']} ms" for s in study)]],
+        + [["Daily 95% band reaches zero", *(f"±{s['breaks_by_day']} ms" for s in study)]],
         widths=[226, 100, 100, 100],
         dy=19,
         highlight=1,
@@ -520,7 +521,7 @@ def levels(p, E):
     p.page(
         "A third delay level",
         "The hold does not set the speed on its own",
-        "In autumn the hold was 150 ms, between August’s two. The prediction, written down before scoring, was a median response between 75 and 184 ms. The answer was 278 ms.",
+        "For autumn’s 150 ms hold, we predicted a median between the August 14–18 values of 75 and 184 ms (page 9). We recorded that range before scoring. The median was 278 ms.",
     )
     paint = lambda r: ORANGE if r["day"] > "2026-09" else GREEN if r["day"] >= "2026-08-17" else BLUE
     middle = lambda r: r["median_ms"]
@@ -550,7 +551,7 @@ def levels(p, E):
         f"If the hold alone set the pace, autumn would sit in the middle. Matched on time left, shock size and price, it is still {number(-gap['drop_ms'], 0)} ms slower than August’s 250 ms period ({interval([0, -gap['ci_ms'][1], -gap['ci_ms'][0]], 0)})."
     )
     p.p(
-        f"A clock error does not explain it either. Autumn’s quotes take {number(s['150']['width_ms'][0], 0)} ms to go from a quarter to three quarters of their move, against {number(s['250_all']['width_ms'][0], 0)} and {number(s['50_all']['width_ms'][0], 0)} ms in August. Moving the quote clock and measuring again changes these lengths, but not by enough. Allow errors up to 300 ms, different in each period. Autumn’s move still takes at least {number(least['least_ms'], 0)} ms longer than August’s under the 250 ms hold (95% lower limit {number(least['lower_ms'], 0)} ms). The response is stretched."
+        f"The gap survives constant clock shifts. Autumn’s quotes take {number(s['150']['width_ms'][0], 0)} ms to go from a quarter to three quarters of their move, against {number(s['250_all']['width_ms'][0], 0)} and {number(s['50_all']['width_ms'][0], 0)} ms in August. Moving the quote clock and measuring again changes these lengths, but not by enough. Shift each period separately in 25 ms steps through ±300 ms. Autumn’s move still takes at least {number(least['least_ms'], 0)} ms longer than August’s under the 250 ms hold (95% lower limit {number(least['lower_ms'], 0)} ms). The response is stretched."
     )
     p.h("Trades line up with it")
     late = d["shape"]["differences"]["250_all-150"]
@@ -756,50 +757,6 @@ def distance(p, E):
     p.call("Distance can show that a story about delays is wrong. It cannot say which part is wrong.")
 
 
-def forecast(p, E):
-    f, shifts = E["recorder-forecast"], E["recorder-forecast"]["shifts_ms"]
-    s, a = f["squared"], f["absolute"]
-    here, late = shifts.index(0), shifts.index(150)
-    share = s["gain_pct"][late][0] / s["gain_pct"][here][0]
-    if not 0.45 < share < 0.56:
-        raise ValueError("The half-life statement changed")
-    p.page(
-        "A use that needs no venue clock",
-        "Bitcoin’s forecasting value halves in about 150 ms",
-        "Use only what the server had received. Forecast how Polymarket’s midpoint will change over the next 250 ms, first from past quotes and then with past Binance trades added.",
-    )
-    p.chart(
-        "Cut in squared forecast error from adding Binance trades, in percent",
-        [("Gain", shifts, col(s["gain_pct"], 0), BLUE, col(s["gain_pct"], 1), col(s["gain_pct"], 2))],
-        [-100, 0, 150, 250, 500, 750, 1000],
-        [-1, 0, 1, 2, 3, 4, 5, 6, 7],
-        "How much later each Binance trade reaches the forecaster than it reached this server, in ms. The model is retrained each time. Negative values show what a faster feed would have added. Shading is a 95% band for the whole line.",
-        140,
-        guides=[(0, "this server")],
-        points=True,
-    )
-    row = lambda name, x, sign: [name, *(number(x["mean_loss"][k], 3) for k in ("no_change", "quotes")), number(x["mean_loss"]["with_bitcoin"][here], 3), f"{signed(-x['gain_pct'][here][0], 2)}%", f"{x['days_better']} of {len(f['scored_days'])}"]
-    p.table(
-        ["Average error", "Predict no change", "Past quotes", "Quotes + Binance", "Effect of Binance", "Better days"],
-        [row("Squared, ¢²", s, 1), row("Absolute, ¢", a, 1)],
-        widths=[82, 101, 72, 101, 97, 73],
-    )
-    z, b = s["gain_pct"][here], a["gain_pct"][here]
-    p.p(
-        f"Binance trades cut squared error by {number(z[0])}% ({interval(z)}) and help on all {s['days_better']} scored days. If they arrive 150 ms later the gain is {number(s['gain_pct'][late][0], 1)}%, and after half a second it is {number(s['gain_pct'][shifts.index(500)][0], 1)}%."
-    )
-    p.h("The answer depends on the error you care about")
-    p.p(
-        f"On absolute error Binance does not help (+{number(-b[0])}%, {interval([0, -b[2], -b[1]])}), and predicting no change beats both models. The reason is that {number(100 * f['unchanged_share'], 0)}% of quarter-second changes are exactly zero. Squared error rewards catching rare large moves. Absolute error punishes every small wrong guess. Choose the error measure before choosing a model."
-    )
-    p.note(
-        f"{count(f['forecasts'])} forecasts from October 24 to November 8, or {number(100 * f['forecasts'] / f['grid'], 0)}% of all quarter-seconds. The rest lack a fresh two-sided quote for the second before or the quarter-second after. Each day is scored by a model trained on all earlier days. Ridge regression with settings fixed in advance: quote and Bitcoin changes over 50 to 1,000 ms, spread, quote age, activity, price and time left. Intervals redraw whole days."
-    )
-    p.call(
-        "This is a statement about forecasting one server’s feed. It includes no orders, fees, queues or fills, so it says nothing about profit."
-    )
-
-
 def monitor(p, E):
     m = E["recorder-monitor"]
     shaky, calm = m["examples"]
@@ -892,10 +849,9 @@ def quality(p, E):
 
 def techniques(p, E):
     main, fall = E["stress"]["main"], E["recorder"]["venue"]
-    f = E["recorder-forecast"]["squared"]["gain_pct"]
     p.page(
         "Summary of techniques",
-        "Eleven ways to get signal from noise",
+        "Ten ways to separate signal from noise",
         "Each technique answers one question. The last column matters most: what the technique leaves open.",
     )
     z, w = main["checks"]["paired"]["zero"][0], fall["matched"]["paired"]["zero"][0]
@@ -907,14 +863,13 @@ def techniques(p, E):
             ["Matched controls", "Is the move larger than usual?", f"Yes: {signed(z)}¢ in August, {signed(w)}¢ in autumn", "Why they move together"],
             ["Redrawing whole hours", "Could a few busy hours explain it?", "No: every main interval is above zero", "Errors shared by all hours"],
             ["Equal weight per day", "Does one wild day drive it?", "No: positive on 37 of 37 days", "Days not sampled"],
-            ["Worst-case clock errors", "How wrong could the clocks be?", f"Up to {bears[0]} ms in August, {bears[1]} ms in autumn", "How wrong they were"],
+            ["Worst-case clock errors", "What shift does the hourly band tolerate?", f"Up to {bears[0]} ms in August, {bears[1]} ms in autumn", "How wrong they were"],
             ["Worst-case missing data", "Could missing quotes hide a zero?", "Not where both sides were quoted just before", "Moments without a two-sided quote"],
             ["Every reasonable setting", "Did one choice make the result?", "No: 2,268 of 2,268 are positive", "Choices nobody listed"],
             ["Falsification checks", "Does it find effects where none belong?", "Yes: just before the shock and in reverse", "Which explanation is right"],
             ["Planted lags", "Would it time a known lag?", "85% within 25 ms, or 3% with a 100 ms clock error", "The real lag"],
             ["A second clock", "Does order depend on the clock?", "Yes: 19% of pairs reverse", "Which clock is closer to the truth"],
             ["Distance", "Could the news arrive in time?", f"Not always: {number(quick[0], 1)} and {number(quick[1], 1)} points more than chance are too quick", "Which part of the story is wrong"],
-            ["A delayed feed", "What is earlier news worth?", f"{number(f[4][0], 1)}% less squared error, {number(f[8][0], 1)}% if 150 ms late", "Other servers and feeds"],
         ],
         [112, 138, 156, 120],
         sz=8.5,
@@ -923,10 +878,10 @@ def techniques(p, E):
     )
     p.h("How they fit together")
     p.p(
-        "The first three establish that there is a signal. The next three ask whether errors, gaps or choices could have produced it. The falsification checks then limit what may be claimed, and the last four measure how far its timing can be trusted."
+        "The first three establish that there is a signal. The next three ask whether errors, gaps or choices could have produced it. The falsification checks then limit what may be claimed, and the last three measure how far its timing can be trusted."
     )
     p.p(
-        "The order also matters. Rules, thresholds and predictions were written down before scoring wherever possible, and later additions are labelled. Without that discipline, eleven techniques would mean eleven chances to find something by luck."
+        "The order also matters. Rules, thresholds and predictions were written down before scoring wherever possible, and later additions are labelled. Trying many techniques makes it easier to find a result by chance."
     )
     p.call(
         "Averaging removes random noise. It leaves a constant clock error, a changed timestamp and missing data untouched. Each of those needs its own test."
@@ -959,11 +914,10 @@ def pipeline(p, E):
         [
             ["Two clocks for every message", "recorder.py", "2, 3"],
             ["Stamp meaning and arrival order", "stamp_order.py", "11, 12"],
-            ["Alarm on the fastest deliveries", "recorder_monitor.py", "16"],
+            ["Alarm on the fastest deliveries", "recorder_monitor.py", "15"],
             ["Error budget and missing data", "stress.py, bounds.py, review.py", "6, 7, 10"],
             ["Planted lags and simulations", "injection.py, recovery.py", "13"],
             ["Distance between the venues", "travel.py", "14"],
-            ["Effect of a slower feed", "recorder_forecast.py", "15"],
         ],
         [206, 236, 84],
         pad=3.6,
@@ -997,11 +951,11 @@ def limits(p, E):
     p.link("[10] CCXT: How far is your exchange?", "Response times from eight cities, July 2026. The quickest access point may not be where orders are matched.", "https://docs.ccxt.com/blog/how-far-is-your-exchange")
     p.note("The settlement comparison on page 2 was prompted by A. Soler Gonzálvez, The Magic Window (working paper, 2026).")
     p.note(
-        "AI assistance. Codex and Claude Code wrote and cross-checked the code, ran the analyses and drafted text. Codex built most of the August extension and the interactive reader. Claude Code built the autumn analysis, the clock checks and this version of the paper. Each then recalculated the other’s main results with separate code."
+        "AI assistance. Codex and Claude Code wrote and cross-checked the code, ran the analyses and drafted text. Codex built most of the August extension and the interactive reader. Claude Code built the autumn analysis and the clock checks and drafted the paper. Each recalculated the other’s main results with separate code. Codex edited this edition."
     )
 
 
-PAGES = (cover, sources, stamps, design, repeats, errors, missing, falsification, august17, levels, meaning, order, planted, distance, forecast, monitor, quality, techniques, pipeline, limits)
+PAGES = (cover, sources, stamps, design, repeats, errors, missing, falsification, august17, levels, meaning, order, planted, distance, monitor, quality, techniques, pipeline, limits)
 
 
 def main():
@@ -1012,6 +966,7 @@ def main():
     paperkit.fonts(args.fonts)
     evidence = inputs()
     p = Paper(args.out, len(PAGES), "Signal & Delay | What survives clock ambiguity?", "How Polymarket quotes respond to Binance trades, and how far the clocks can be trusted")
+    p.c.setAuthor(AUTHORS)
     for page in PAGES:
         page(p, evidence)
     p.save()

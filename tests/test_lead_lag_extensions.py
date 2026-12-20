@@ -4,10 +4,8 @@ from datetime import date
 from decimal import Decimal
 import gzip
 import io
-import json
 from pathlib import Path
 import tempfile
-from types import SimpleNamespace
 import unittest
 import zipfile
 
@@ -16,7 +14,6 @@ import numpy as np
 from tools.fetch_speed_bump_data import days, sources
 from tools.speed_bump.hy_lead_lag import hy_by_hour, intervals
 from tools.speed_bump.lead_lag import GAP, Quote, measure
-from tools.speed_bump.live_analysis import TENOR, Run, score, with_silence
 from tools.speed_bump.lead_lag_rigor import crossing, km_cdf, label, remeasure
 from tools.speed_bump.tape import SECOND, read_agg_trades, side_mid
 
@@ -144,89 +141,3 @@ class HayashiYoshidaTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-
-
-class LiveAnalysisTests(unittest.TestCase):
-    def test_vectorized_scoring_matches_the_frozen_rule(self):
-        rng = np.random.default_rng(5)
-        steps = rng.choice([1_000, 40_000, 300_000, 2_500_000], size=400, p=[.3, .4, .25, .05])
-        t = START + np.cumsum(steps)
-        bid = rng.integers(40, 60, size=len(t)) * 100                       # units of 0.0001
-        ask = bid + rng.choice([100, 200, -100], size=len(t), p=[.6, .35, .05])
-        quotes = []
-        for ts, b, a in zip(t.tolist(), bid.tolist(), ask.tolist()):      # as window_quotes() builds them
-            if quotes and ts - quotes[-1].ts > GAP:
-                quotes.append(Quote(quotes[-1].ts + GAP, None, None, None, "silence"))
-            b, a = Decimal(b) / 10_000, Decimal(a) / 10_000
-            quotes.append(Quote(ts, None, b, a, "unverified" if 0 < b < a < 1 else "invalid_touch"))
-        quotes.append(Quote(quotes[-1].ts + GAP, None, None, None, "silence"))
-        times = [q.ts for q in quotes]
-        mid = np.where(bid < ask, (bid + ask) / 200.0, np.nan)
-        series = with_silence(t, mid)
-        market = SimpleNamespace(start=int(t[0]), end=int(t[-1]) + SECOND)
-        eligible = 0
-        for trigger in rng.integers(market.start, market.end, size=500).tolist():
-            direction = int(rng.choice([-1, 1]))
-            frozen = measure(quotes, times, market.end, trigger, Decimal("0.01"), direction)
-            got = score(series, market, trigger, 1.0, direction)
-            if frozen["baseline_status"] != "eligible":
-                self.assertIsNone(got)
-                continue
-            eligible += 1
-            self.assertEqual(got, (frozen["first_response_lag_us"], frozen["first_contrary_lag_us"],
-                                   frozen["last_observed_rel_us"]))
-        self.assertGreater(eligible, 300)
-
-    def test_recorder_lines_parse_on_both_clock_bases(self):
-        start_s = START // SECOND
-        token = "123"
-        lines = [
-            {"source": "binance", "receive_utc_us": START - 1_000_000, "receive_monotonic_ns": 3_910_000_000,
-             "message": {"e": "aggTrade", "E": str(start_s * 1000 - 999), "T": str(start_s * 1000 - 1000),
-                         "p": "62999.90"}},
-            {"source": "binance", "receive_utc_us": START + 90_000, "receive_monotonic_ns": 5_000_000_000,
-             "message": {"e": "aggTrade", "E": str(start_s * 1000 + 21), "T": str(start_s * 1000 + 20),
-                         "p": "63000.10"}},
-            {"source": "polymarket", "receive_utc_us": START + 99_000, "receive_monotonic_ns": 5_010_000_000,
-             "contracts": ["btc-updown-5m-x"],
-             "message": [{"event_type": "book", "asset_id": token, "timestamp": str(start_s * 1000 + 50),
-                          "tick_size": "0.01", "bids": [{"price": "0.40", "size": "5"}, {"price": "0.41", "size": "0"}],
-                          "asks": [{"price": "0.43", "size": "2"}]}]},
-            {"source": "polymarket", "receive_utc_us": START + 120_000, "receive_monotonic_ns": 5_030_000_000,
-             "contracts": ["btc-updown-5m-x"],
-             "message": [{"event_type": "price_change", "timestamp": str(start_s * 1000 + 60), "price_changes": [
-                 {"asset_id": token, "best_bid": "0.41", "best_ask": "0.43"},
-                 {"asset_id": token, "best_bid": "0.42", "best_ask": "0.43"},
-                 {"asset_id": "other", "best_bid": "0.10", "best_ask": "0.90"}]},
-                 {"event_type": "price_change", "timestamp": str(start_s * 1000 + 60), "price_changes": [
-                     {"asset_id": token, "best_bid": "0.42", "best_ask": "0.44"}]}]},
-            {"source": "binance", "receive_utc_us": START + 300_500_000, "receive_monotonic_ns": 305_410_000_000,
-             "message": {"e": "aggTrade", "E": str(start_s * 1000 + 300_401), "T": str(start_s * 1000 + 300_400),
-                         "p": "63001.00"}},
-            # After a sleep: 99.5 s of wall time but 1 s of monotonic time. The receipt clock ends here.
-            {"source": "binance", "receive_utc_us": START + 400_000_000, "receive_monotonic_ns": 306_410_000_000,
-             "message": {"e": "aggTrade", "E": str(start_s * 1000 + 399_991), "T": str(start_s * 1000 + 399_990),
-                         "p": "63002.00"}},
-        ]
-        with tempfile.TemporaryDirectory() as folder:
-            folder = Path(folder)
-            with gzip.open(folder / "capture-0.jsonl.gz", "wt", encoding="utf-8") as stream:
-                for line in lines:
-                    stream.write(json.dumps(line) + "\n")
-            meta = {"files": ["capture-0.jsonl.gz"],
-                    "contracts": [{"slug": "btc-updown-5m-x", "start": start_s, "up_token": token, "taker_delay": True}]}
-            (folder / "meta.json").write_text(json.dumps(meta))
-            run = Run(folder)
-        market = run.markets()["btc-updown-5m-x"]
-        venue_t, venue_mid = run.quote_series(market, "venue")
-        self.assertEqual(venue_t.tolist(), [START + 50_000, START + 60_000])
-        self.assertEqual(venue_mid.tolist(), [41.5, 43.0])          # 0.40/0.43, then the last row at +60 ms
-        receipt_t, _ = run.quote_series(market, "receipt")
-        self.assertEqual(receipt_t.tolist(), [START + 100_000, START + 120_000])   # monotonic, anchored at line 1
-        self.assertEqual(np.frombuffer(run.binance["T"], dtype=np.int64).tolist(),
-                         [START - 1_000_000, START + 20_000, START + 300_400_000])
-        self.assertEqual(run.window, (START, START + TENOR))
-        self.assertEqual(run.counts["records_after_first_sleep"], 1)
-        self.assertEqual(run.sleep, {"first_record_after_wake_utc_us": START + 400_000_000,
-                                     "last_receipt_before_sleep_utc_us": START + 300_500_000})
-        self.assertEqual(run.tick_cents(market, "venue", START + 60_000), 1.0)

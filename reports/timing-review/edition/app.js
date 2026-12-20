@@ -88,7 +88,7 @@ function sticker(c,x,y,str,fg=white,align="left",size=13){
   c.beginPath();c.roundRect(left,y-h/2,w,h,2);c.fillStyle="#1b1b1df5";c.fill();c.lineWidth=1;c.strokeStyle="#454549";c.stroke();
   textAt(c,str,left+11,y+.5,fg,"left",size,550);c.restore();return [left,left+w]
 }
-const pages={replay:"Replay",delay:"Delay change",clocks:"Clock audit",stress:"Noise tests",checks:"Controls",forecasts:"Forecasts",research:"Research"};
+const pages={replay:"Replay",delay:"Delay change",clocks:"Clock audit",stress:"Noise tests",checks:"Controls",research:"Research"};
 function route(){
   const [section,n,kind]=location.hash.slice(1).split("/");
   if(section==="main"){ $("#main").focus();return }
@@ -99,23 +99,26 @@ function route(){
   }
   reset();
   $$("nav a").forEach(a=>{if(a.hash==="#"+page)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  $('footer a[href^="orderbook-3d.html"]').href=bookLink();
   document.title=pages[page]+" · Signal & Delay";
-  try{({replay,delay:delayPage,clocks,stress,checks,forecasts,research})[page]()}
+  try{({replay,delay:delayPage,clocks,stress,checks,research})[page]()}
   catch(err){reset();view.innerHTML='<p class="loading">The study could not load. Reload the page, reopen the complete folder, or use the paper.</p>';throw err}
   window.scrollTo(0,0);
 }
 const find=$("#searchBox"),query=$("#query");
+function bookLink(){return `orderbook-3d.html#${current}/${mode}`}
 function results(){
   const choices=[
-    ...markets.map((m,i)=>[`replay/${i}/depth`,listLabel(m),marketDate(m)+" · "+interval(m)+" · "+m.slug]),
-    ["delay","Delay change","August 17 order hold, taker delay, response curves, length of the move, the failed prediction"],
-    ["clocks","Clock audit","Who moved first? Two clock histories, arrival order, what a stamp marks, the clock alarm"],
-    ["stress","Noise tests","Clock errors, missing quotes, worst cases, the missing-outcome map and synthetic recovery"],
-    ["checks","Controls","Falsification, specification curve, momentum, distance, the speed of light, Tokyo and London, rotation, outages, planted moves"],
-    ["forecasts","Forecasts","Value of a faster Bitcoin feed, squared and absolute error"],
-    ["research","Research","Thesis, data, rule dates, settlement, missing hours, sources"]];
+    ...markets.map((m,i)=>[`#replay/${i}/depth`,listLabel(m),marketDate(m)+" · "+interval(m)+" · "+m.slug]),
+    ["#delay","Delay change","August 17 order hold, taker delay, response curves, length of the move, the failed prediction"],
+    ["#clocks","Clock audit","Who moved first? Two clock histories, arrival order, what a stamp marks, the clock alarm"],
+    ["#stress","Noise tests","Clock errors, missing quotes, worst cases, the missing-outcome map and synthetic recovery"],
+    ["#checks","Controls","Falsification, specification curve, momentum, distance, the speed of light, Tokyo and London, rotation, outages, planted moves"],
+    [bookLink(),"3D order book","Rotate the depth surface for the selected replay market"],
+    ["sensitivity.html","Sensitivity tests","Missing quotes and response width"],
+    ["#research","Research","Thesis, data, rule dates, settlement, missing hours, sources"]];
   const v=query.value.toLowerCase().trim().split(/\s+/);
-  $("#results").innerHTML=choices.filter(r=>v.every(term=>r.join(" ").toLowerCase().includes(term))).map(([id,title,context])=>`<a href="#${id}">${title}<small>${context}</small></a>`).join("")||'<p class="note">No match. Try clock, delay, noise or a UTC time.</p>';
+  $("#results").innerHTML=choices.filter(r=>v.every(term=>r.join(" ").toLowerCase().includes(term))).map(([href,title,context])=>`<a href="${href}">${title}<small>${context}</small></a>`).join("")||'<p class="note">No match. Try clock, delay, noise or a UTC time.</p>';
 }
 function openFind(){if(find.open)return;query.value="";results();find.showModal();query.focus()}
 $("#openSearch").onclick=openFind;$("#dismiss").onclick=()=>find.close();query.oninput=results;

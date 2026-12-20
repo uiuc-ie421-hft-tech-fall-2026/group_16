@@ -26,32 +26,6 @@
     ],
     "interval": "Exploratory paired percentile interval, 2000 draws of occupied UTC hours with seed 421"
   },
-  "forecast": {
-    "grid": 5218565,
-    "valid_at_decision": 3858567,
-    "labels": 3853105,
-    "no_new_group": 53580,
-    "unchanged": 2955242,
-    "dropped_after_decision": 5462,
-    "squared": {
-      "means_no_change_quotes_plus_btc": [
-        1.6145666715544997,
-        1.5415576469128858,
-        1.4724175858812707
-      ],
-      "gain_pct_vs_quotes": 4.4850778801606594,
-      "days_better": 16
-    },
-    "absolute": {
-      "means_no_change_quotes_plus_btc": [
-        0.40382437021570916,
-        0.4202845652958972,
-        0.422674785754959
-      ],
-      "gain_pct_vs_quotes": -0.5687147843221441,
-      "days_better": 11
-    }
-  },
   "monitor": {
     "complete": 245,
     "warned": 137,

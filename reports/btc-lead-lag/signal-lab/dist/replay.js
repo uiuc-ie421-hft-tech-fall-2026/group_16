@@ -3,11 +3,11 @@ const stat=(label,value,note,link)=>`<a class="stat" href="#${link}"><span class
 function headline(){
   const a=E.stress.main,b=E.recorder.venue,p=E.order.pairs;
   const survives=r=>"±"+(r.breaks.adverse.no_positive_lower-5)+" ms";
-  return `<h1 class="sr">Bitcoin shocks, Polymarket quotes and the clocks between them</h1><div class="stats">
+  return `<div class="replayTitle"><h1>Order book replay</h1><p>Bitcoin / Polymarket · Aug–Nov 2026</p></div><div class="stats">
     ${stat("Bitcoin shocks",fmt(E.baseline.main.n+E.baseline.replication.n+b.shocks),"37 days · August and autumn 2026","research")}
-    ${stat("Extra move · 250 ms",signed(a.checks.paired.zero[0])+"¢","Aug 14–21 · "+signed(b.matched.paired.zero[0])+"¢ in autumn","research")}
-    ${stat("Clock error it survives",survives(a.paired_stress),"Aug 14–21 · "+survives(b.timing)+" in autumn","stress")}
-    ${stat("Order flips on arrival",percent(p.quote_first[0]/100,0),"of "+fmt(p.pairs)+" trade and quote pairs","clocks")}</div>`
+    ${stat("Excess move · 250 ms",signed(a.checks.paired.zero[0])+"¢","Aug 14–21 · "+signed(b.matched.paired.zero[0])+"¢ in autumn","research")}
+    ${stat("Clock-error robustness",survives(a.paired_stress),"Aug 14–21 · "+survives(b.timing)+" in autumn","stress")}
+    ${stat("Arrival-order reversals",percent(p.quote_first[0]/100,0),"of "+fmt(p.pairs)+" trade and quote pairs","clocks")}</div>`
 }
 function replay(){
   const m=markets[current], unit="Up", story=E.order.example;
@@ -17,10 +17,9 @@ function replay(){
     <select id="marketSelect" aria-label="Choose a market">${options(markets.map((v,i)=>[i,listLabel(v)]),current)}</select>
     <span class="date">${marketDate(m)} · ${interval(m)}</span></div>
     ${segment("modes","Display type",[["depth","Depth"],["heat","Heatmap"],["event","Event zoom"]],mode)}</div>
-    <div class="stage" id="stage">
+    <div class="replayLayout"><div class="chartMain"><div class="stage" id="stage">
       <canvas id="terrain" role="img" aria-label="Bitcoin reference and historical ${unit} order-book depth over time"></canvas>
       <canvas id="cursor" aria-hidden="true"></canvas>
-      <div class="hud" id="hud"></div>
       ${legend([[green,"Bids"],[orange,"Asks"],[white,"Mid"],[blue,"BTC/USDT"]])}
     </div>
     <div class="playbar">
@@ -29,30 +28,32 @@ function replay(){
       <select id="speed" aria-label="Replay speed"></select>
       <button class="tool" id="jump" title="Inspect the trigger in the event window">At trigger</button>
     </div>
-    <div class="eventcontrols" id="eventInfo"></div>
-    <div class="caption"><span id="marketNote"></span><a href="#research" class="textlink">How to read it</a></div>
+    <div class="eventcontrols" id="eventInfo"></div></div>
+    <aside class="bookRail" aria-label="Order book at the selected time">
+      <div class="hud" id="hud"></div>
+      <div class="row"><h2>Depth from touch</h2><span class="sr" id="bookTime"></span></div>
+      <p class="sub">Shares per 1¢ band from best price. — = unknown.</p>
+      <div id="ladder"></div>
+    </aside></div>
+    <div class="caption"><span id="marketNote"></span><a href="#research" class="textlink">Method</a></div>
   </section><div class="cases" id="cases"></div>
-  <section class="lead panel">
-    <div class="eyebrow">The research question</div><h2>What survives clock ambiguity?</h2>
+  <details class="fold replayNote"><summary>Clock interpretation — event order is unresolved</summary><div class="prose">
     <p>One October quote was stamped ${fmt(story.quote_stamp_gap_ms)} ms after a Bitcoin trade and reached the recording server ${fmt(-story.arrival_gap_ms)} ms before it. If the venues’ clocks agree, the trade came first. If Binance’s clock runs ${fmt(-story.histories[1].binance_ahead_ms)} ms slow, the quote did. Both stories fit the file. The link between the two markets survives such errors much better than any claim about the lag.</p>
-    <div class="inline"><a class="tool" href="#clocks">Compare the two timelines</a><a class="tool" href="#delay">See the rule change</a><a class="tool" href="#stress">Test the noise limit</a><a class="tool" href="#checks">Inspect failed controls</a></div>
-  </section>
-  <div class="grid2 spaced"><section class="panel"><div class="row"><h2>Depth at the cursor</h2><span class="date" id="bookTime"></span></div>
-    <p class="sub">Quantities in shares, grouped in 1¢ bands outward from each best price. A dash marks an unknown side.</p><div id="ladder"></div></section>
-    <section class="panel"><div class="eyebrow">Historical contract</div><h2 style="margin-top:10px">Polymarket · Bitcoin Up or Down</h2>
+    <p><a class="textlink" href="#clocks">Clock audit</a> · <a class="textlink" href="#delay">Delay change</a> · <a class="textlink" href="#stress">Noise tests</a> · <a class="textlink" href="#checks">Controls</a></p>
+  </div></details>
+  <section class="panel contractInfo"><h2>Contract details</h2>
     <p class="sub">${marketDate(m)} · ${interval(m)}</p><div class="code" style="margin-top:8px">${m.slug}</div>
     ${kpis([["L2 rows",fmt(m.l2_rows)],["Prints",fmt(m.print_count)],["Result",m.winner]])}
     <div class="divider"></div><p>${m.note}</p>
     ${table(["Reference","USD"],[["Opening reference",price(m.opening_reference_usd)],["Closing reference",price(m.closing_reference_usd)]])}
     <p class="note">PMData, August 20. The BTC line uses Binance BTC/USDT aggregate trades. The separate Chainlink references determine the outcome.</p>
     <div class="inline spaced">${dl("downloadReplay","Chart CSV")}<a class="tool" href="#clocks">Timing evidence</a></div>
-    </section></div>`;
+    </section>`;
   $("#marketSelect").onchange=e=>navigateReplay(+e.target.value,mode);
   bindSeg("modes",v=>{if(v!==mode)navigateReplay(current,v)});
   $("#jump").onclick=()=>{if(mode!=="event")navigateReplay(current,"event");else setIndex(triggerIndex)};
-  const icons=["M3 5h18M5 9h14M7 13h10M9 17h6M11 21h2","M3 16l5-6 4 4 7-10M14 4h5v5","M2 7h5l4 11 4-13 3 9h4","M12 4v8l5 3M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0"];
-  const notes=["72 ms to the first aligned quote, 200 ms to the aligned print.","A 2.65 bp jump and a 123 ms quote response.","A contrary tick at 28 ms. Alignment took 266 ms.","A missing ask makes the response unscorable."];
-  $("#cases").innerHTML=markets.map((v,i)=>[v,i]).filter(([v,i])=>i!==current).map(([v,i])=>`<a class="case" href="#replay/${i}/event"><h3>${svg(icons[i])}${v.label}</h3><p>${notes[i]}</p></a>`).join("");
+  const notes=["Aligned quote 72 ms · print 200 ms.","Shock 2.65 bp · quote 123 ms.","Contrary tick 28 ms · alignment 266 ms.","Missing ask · response unscorable."];
+  $("#cases").innerHTML=markets.map((v,i)=>[v,i]).filter(([v,i])=>i!==current).map(([v,i])=>`<a class="case" href="#replay/${i}/event"><h3>${v.label}</h3><p>${notes[i]}</p></a>`).join("");
   let geometry, index=0, offset=0, hovered=false, play=false, raf=0;
   const zoom=mode==="event", frames=m.frames;
   const triggerIndex=zoom?1000:nearest(frames,m.trigger_ms);
@@ -88,7 +89,7 @@ function replay(){
     }
     const p=cents(bid)+" / "+cents(ask);
     const right=frame[11]==="ok"?cents((bid+ask)/2):"Unavailable";
-    $("#hud").innerHTML=`<div class="eyebrow">Polymarket · ${zoom?signed(local,0)+" ms":unit+" book"}</div><time>${time}</time><dl>
+    $("#hud").innerHTML=`<div class="eyebrow">${zoom?signed(local,0)+" ms":unit+" book"} · UTC</div><time>${time}</time><dl>
       <dt>${unit} bid / ask</dt><dd data-label="B/A">${p}</dd>
       <dt>BTC/USDT</dt><dd data-label="BTC">${price(btc)}</dd>
       <dt>Midpoint</dt><dd data-label="Mid">${right}</dd></dl>`;
@@ -146,7 +147,7 @@ function replay(){
       for(const [sel,v] of [["#minus100",-100],["#zero",0]])$(sel).onclick=()=>{sh.value=v;sh.oninput()};
       note.innerHTML="The white line is the midpoint. The first aligned quote uses a newly measured baseline. Dots show public prints. The BTC clock stays fixed.";
   }else{
-    note.innerHTML=`<span><strong>Polymarket · 250 ms samples</strong> · ${fmt(m.l2_rows)} book rows · ${fmt(m.print_count)} trades. ${mode==="heat"?"Color intensity tracks displayed quantity by 1¢ band.":"Brightness tracks displayed quantity. Select Event zoom to time the response."}</span>`;
+    note.innerHTML=`<span><strong>Polymarket · 250 ms samples</strong> · ${fmt(m.l2_rows)} book rows · ${fmt(m.print_count)} trades. ${mode==="heat"?"Color intensity = shares per 1¢ band.":"Brightness = displayed quantity."}</span>`;
   }
   index=triggerIndex;redraw(display);
   const observer=new ResizeObserver(()=>{if(!geometry)display()});observer.observe($("#terrain"));
@@ -235,8 +236,8 @@ function mesh(c,w,h,frames,x,y,span){
         let shade=(.20+.80*strength+.115*light)*(.995-.68*k**1.55);
         const tip=Math.exp(-k*15);
         if(bid)shade*=1.07;
-        const col=bid?[5+9*shade+110*tip,17+169*shade+38*tip,20+121*shade+30*tip]:
-                      [42+176*shade+43*tip,15+91*shade+61*tip,12+46*shade+67*tip];
+        const col=bid?[12+28*shade+72*tip,28+125*shade+30*tip,27+113*shade+32*tip]:
+                      [40+140*shade+28*tip,23+88*shade+30*tip,19+46*shade+30*tip];
         bands[j][i]=[xx*dpr,Math.min(yy,h*.938)*dpr,...col];
       }
     }
@@ -251,7 +252,7 @@ function mesh(c,w,h,frames,x,y,span){
   }
   ctx.putImageData(image,0,0);
   c.save();c.drawImage(buf,0,0,w,h);
-  const g=c.createLinearGradient(0,.65*h,0,.94*h);g.addColorStop(0,"#08080b00");g.addColorStop(1,"#08080b77");
+  const g=c.createLinearGradient(0,.65*h,0,.94*h);g.addColorStop(0,"#1b1b1d00");g.addColorStop(1,"#1b1b1d55");
   c.fillStyle=g;c.fillRect(0,.65*h,w,.29*h);c.restore();
 }
 function btcStrip(c,w,h,points,x,left,right){
@@ -284,7 +285,7 @@ function overview(m,kind){
   }
   if(depth){
     const fade=c.createLinearGradient(0,.36*h,0,h);
-    fade.addColorStop(0,"#0707098c");fade.addColorStop(1,"#030305");
+    fade.addColorStop(0,"#1717198c");fade.addColorStop(1,"#171719");
     c.fillStyle=fade;c.beginPath();c.moveTo(left,.46*h);c.lineTo(right,.46*h);c.lineTo(w,bottom);c.lineTo(0,bottom);c.fill();
     for(let j=0;j<=5;j++)line(c,left*(1-j/6),h*(.46+.092*j),right+(w-right)*j/6,h*(.46+.092*j),"#ffffff09",1);
     mesh(c,w,h,points,x,y,span)

@@ -9,11 +9,11 @@ function checks(){
   const pass=x=>x?'<span class="good">Pass</span>':'<span class="warm">Fail</span>';
   const rate=x=>percent(x[1]/x[2],2);
   const trip=E.travel,tripNames=[["main","Aug 14–21",blue],["replication","Aug 8–13",green],["autumn","Oct 17–Nov 8",orange]];
-  view.innerHTML=intro("August and autumn · Falsification tests","What could overturn the result?",
-    "All 2,268 August settings show extra repricing. Two of the four checks fail in every sample, autumn included. Explore where the link between the two markets persists and where a claim about timing breaks down.",dl("specDownload","All 2,268 rows"))+`
+  view.innerHTML=intro("August and autumn · Falsification tests","Control tests",
+    "All 2,268 August settings show extra repricing. Two of four falsification checks fail in every sample, including autumn.",dl("specDownload","All 2,268 rows"))+`
     <div class="stack caseRead">
       <div class="split"><section class="panel">
-      <div class="row"><h2>Extra hits under every August setting</h2>${segment("specMode","Curve axis",[["shift","Clock shift"],["rank","Ranked tests"]],"shift")}</div>
+      <div class="row"><h2>August specification curve</h2>${segment("specMode","Curve axis",[["shift","Clock shift"],["rank","Ranked tests"]],"shift")}</div>
       <p class="sub" id="specIntro"></p>
       ${plot("specCurve","Excess hit rate by shift in the Polymarket timestamps, in percentage points")}
       <div id="specKey"></div><div id="specRead" aria-live="polite"></div>
@@ -29,7 +29,7 @@ function checks(){
       ${range("specShift","Add to quote stamps", -100,100,10,0)}
       <p class="note">A positive shift makes a quote appear later. Rebuild the baseline and tick at each setting. Quiet controls have a fresh 100 ms BTC return below 0.5 bp in absolute value.</p>
       </section></div>
-      <section class="panel"><h2>Four attempts to disprove the timing story</h2>
+      <section class="panel"><h2>Falsification tests</h2>
       <p class="sub">Each check looks for the effect where it should not exist. Extra hits are in percentage points over matched controls.</p>
       <div id="overview"></div>
       <p class="note">A pass needs an estimate within ±5 points and a 95% interval that includes zero. The rule was written down before scoring. The last check asks if Bitcoin jumps after a quote change. Such jumps are rare, so its points are small and its risk ratio says more.</p>
@@ -37,25 +37,25 @@ function checks(){
       <div class="row"><h3>One sample in detail</h3>${select("testSample","Sample",everySample,"main")}</div><div id="failures"></div>
       <div id="ratios"></div>
       </section>
-      <section class="panel"><div class="row"><h2>Was Bitcoin moving already?</h2>${dl("trendCSV","Prior moves")}</div>
+      <section class="panel"><div class="row"><h2>Prior Bitcoin momentum</h2>${dl("trendCSV","Prior moves")}</div>
       <div class="row"><p class="sub">Excess hit rate before the shock (−500 to −250 ms) and after it (0 to 250 ms), in percentage points.</p>${select("priorSample","Sample",[...period,autumnName],"main")}</div>
       <div class="grid2 spaced"><div id="previous"></div><div id="priorControls"></div></div>
       <p class="note">Flat means a net return below 0.5 bp in absolute value from −1,000 to −250 ms. This overlaps the test before the shock. A stale input or a reversal can hide movement.<span id="priorPerp"> The perpetual reference averages the latest prints on each side, each at most one second old when the pair formed.</span></p>
       <div id="pairedRead"></div></section>
-      <section class="panel"><div class="eyebrow">A physical limit</div><h2 style="margin-top:8px">Some quotes look faster than light</h2>
+      <section class="panel"><div class="eyebrow">A physical limit</div><h2 style="margin-top:8px">Physical latency bounds</h2>
       <p class="sub">Polymarket’s <a class="textlink" href="https://docs.polymarket.com/api-reference/geoblock" target="_blank" rel="noopener">documentation</a> lists its primary servers in Amazon’s London region. We found no such statement from Binance, but in a <a class="textlink" href="https://docs.ccxt.com/blog/how-far-is-your-exchange" target="_blank" rel="noopener">public timing test</a> its order book answers fastest from Tokyo. If orders are matched in those cities, news of a Tokyo trade needs at least ${fmt(trip.floor_ms,1)} ms to reach London through optical fiber. No quote in London can answer sooner.</p>
       <div class="split spaced"><div>${plot("tripPlot","Excess share of quotes that beat the fiber time, by assumed error in Polymarket’s clock, in percentage points")}
       ${legend(tripNames.map(([,n,color])=>[color,n]))}
       <p class="note spaced">Share of shocks with a matching quote within ${fmt(trip.floor_ms,1)} ms, less the share for controls, in percentage points. Time runs from the first trade in the shock’s 100 ms window. Shading is the 95% interval at each step.</p></div>
       <div>${range("behind","Polymarket’s clock runs behind by",0,200,10,0)}<div id="tripRead" aria-live="polite"></div></div></div></section>
-      <section class="panel"><div class="row"><h2>Can clustered shocks or chance timing explain it?</h2>${select("rotSample","August sample",period,"main")}</div>
+      <section class="panel"><div class="row"><h2>Rotation and clustered shocks</h2>${select("rotSample","August sample",period,"main")}</div>
       <div class="grid2"><div><h3>Keep isolated shocks only</h3>
       <p class="sub">Remove shocks with another one in the same direction within 20 seconds on either side.</p><div id="isolated"></div>
       </div><div><h3>Slide the shocks within each minute</h3><div id="rotation"></div></div></div></section>
-      <section class="panel"><div class="row"><h2>What went wrong inside the August archive?</h2>${select("incidentSample","Source sample",period,"main")}</div>
+      <section class="panel"><div class="row"><h2>Archive outages</h2>${select("incidentSample","Source sample",period,"main")}</div>
       <div id="lostRows"></div><p class="note">The four gaps span 301.25 minutes of recorded trade flow. End seconds are exclusive. Clock ranges include their final minute. The gap and combined exclusions use ±1 s, with overlapping flags counted once. Clock rows use the original forward second. Other messages continued during the gaps. The cause is unresolved.</p>
       <div id="lostEffects"></div></section>
-      <section class="panel"><div class="row"><h2>Can the detector time a move we planted?</h2>${select("injSample","Background paths",periodNames,"main")}</div>
+      <section class="panel"><div class="row"><h2>Response recovery</h2>${select("injSample","Background paths",periodNames,"main")}</div>
       <div class="split"><div>${plot("injections","Share of first hits within 25 milliseconds of the planted lag")}
       ${legend([[green,"Within 25 ms"],[orange,"Too early"],[blue,"No hit"]])}</div>
       <div>

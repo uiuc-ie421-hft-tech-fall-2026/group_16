@@ -11,10 +11,10 @@ function delayPage(){
   const predicted=[...first["250-50"].raw.medians_ms].sort((a,b)=>a-b);
   const clockMoves=E.review.moved_clock,moves=clockMoves.offsets_ms,lengths=k=>clockMoves.periods[k].from_0.width_ms;
   const changed=(name,key)=>{const r=shape.differences[name][key];return fmt(r[0])+" ("+fmt(r[1])+" to "+fmt(r[2])+")"};
-  view.innerHTML=intro("Order hold · 250 → 50 → 150 ms","Did the rule change speed up quotes?","Polymarket waits a moment before it matches an order that would trade at once. It cut this hold from 250 to 50 ms on August 17 and raised it to 150 ms on September 4. Quotes sped up on the first date. In autumn they were slower than in either August period, so the hold alone does not set their speed.",dl("curveCSV","Curves CSV"))+`
+  view.innerHTML=intro("Order hold · 250 → 50 → 150 ms","Order hold and quote response","Polymarket cut its hold on marketable orders from 250 to 50 ms (Aug 17), then raised it to 150 ms (Sep 4). Quotes sped up, but autumn was slower than both August periods. The hold alone does not determine response speed.",dl("curveCSV","Curves CSV"))+`
   <div class="stack read">
     <div class="split">
-      <section class="panel"><div class="row"><h2>How far the price moves after a Bitcoin shock</h2>${segment("curveUnit","Vertical axis",[["cents","Cents"],["share","Share of 3 s move"]],"cents")}</div>
+      <section class="panel"><div class="row"><h2>Response after a Bitcoin shock</h2>${segment("curveUnit","Vertical axis",[["cents","Cents"],["share","Share of 3 s move"]],"cents")}</div>
         <p class="sub" id="curveText"></p>
         ${plot("curves","Average quote move after a Bitcoin shock under three order holds","tall")}
         ${legend(holds.map(([,name,color])=>[color,name]))}</section>
@@ -25,14 +25,14 @@ function delayPage(){
         <p class="note">Going from a quarter to three quarters of the move takes ${holds.map(([k])=>fmt(shape.periods[k].width_ms[0])).join(", ").replace(/, ([^,]*)$/," and $1")} ms in these three periods. Further down, see whether clock errors could explain that.</p>
       </section>
     </div>
-    <section class="panel"><h2>The prediction for autumn failed</h2>
+    <section class="panel"><h2>Autumn: outside predicted range</h2>
       <p class="sub">Median time from a shock to the first matching quote, by UTC day, on venue stamps. The shaded zone is the range written down before scoring autumn: between August’s ${fmt(predicted[0])} and ${fmt(predicted[1])} ms.</p>
       ${plot("dayMedians","Median time to the first matching quote on each of 37 days, in milliseconds","days")}
       ${legend(holds.map(([,name,color])=>[color,name]))}
       ${table(["Order hold","Median first quote","Quote move, 25% to 75%","Trades, half of their response"],holds.map(([k,name])=>{const p=shape.periods[k];return [name,span([medians[k][0],...medians[k][1]]),span(p.width_ms),span(p.print_half_ms)]}))}
       <p class="note">Intervals redraw whole UTC hours. August 17 mixes both sides of the change. After matching on time left, shock size and price, autumn is still ${fmt(-first["250_all-150"].matched.drop_ms)} ms slower than August’s 250 ms period. The trades that follow a shock do fall in the predicted order, which depends on what their stamp marks. See below.</p>
     </section>
-    <section class="panel"><h2>Could clock errors explain the different lengths?</h2>
+    <section class="panel"><h2>Response width under clock offsets</h2>
       <p class="sub">Move one period’s quote clock by the amount shown and measure again how long its price takes from a quarter to three quarters of the move, in ms.</p>
       <div class="split spaced"><div>${plot("lengths","Length of the average response for each moved quote clock, in milliseconds")}
         ${legend([...holds.map(([,name,color])=>[color,name]),["#f6f6f8","Errors allowed"]])}</div>
@@ -40,18 +40,18 @@ function delayPage(){
       <p class="note spaced">Each period may be wrong by a different amount. Both the starting price and the end point are read again at every offset. This needs quotes from 0.8 s before to 3.3 s after each shock, so the values at zero differ by about 1 ms from the table above.</p>
     </section>
     <div class="split even">
-      <section class="panel"><div class="row"><h2>Was August 17 special?</h2>${select("cutAxis","Measure",[["quotes","Time to first quote"],["shared","Shift both periods’ stamps"]],"quotes")}</div>
+      <section class="panel"><div class="row"><h2>August cutoff sensitivity</h2>${select("cutAxis","Measure",[["quotes","Time to first quote"],["shared","Shift both periods’ stamps"]],"quotes")}</div>
         <p class="sub" id="cutText"></p>
         ${plot("cutChart","Change at 11:00 UTC on each August date","")}
         <div id="cutKey"></div><p class="note spaced" id="cutNote"></p></section>
       <section class="panel"><h2>Before and after the cut</h2>
         ${table(["First quote, ms","Before → after","Faster by"],[["Aug 14–18, all shocks",reg.historical.tie_stable],["Same, matched",reg.historical.overlap],["24 h each side, matched",reg.symmetric.overlap],["All of August, matched",first["250_all-50_all"].matched]].map(([n,r])=>[n,r.medians_ms.map(v=>fmt(v)).join(" → "),fmt(r.drop_ms)+" ("+r.ci_ms.map(v=>fmt(v)).join(" to ")+")"]))}
-        <div class="divider"></div><h3>The response also became shorter</h3>
+        <div class="divider"></div><h3>Response width and trade response</h3>
         ${table(["Milliseconds","Before → after","Change"],[["Quote move, 25–75%","250_all","50_all","width_ms"],["Half of trade response","250_all","50_all","print_half_ms"],["Same, Aug 14–18 only","250","50","print_half_ms"]].map(([n,a,b,key])=>[n,[a,b].map(k=>fmt(shape.periods[k][key][0])).join(" → "),changed(a+"-"+b,key)]))}
         <p class="note">All of August unless stated, with 95% intervals. The date fits the rule, and both measures agree.</p>
       </section>
     </div>
-    <section class="panel"><div class="row"><div><div class="eyebrow">An illustration</div><h2 style="margin-top:8px">Could a moved stamp rescue the prediction?</h2></div></div>
+    <section class="panel"><div class="row"><div><div class="eyebrow">An illustration</div><h2 style="margin-top:8px">Stamp-change sensitivity</h2></div></div>
       <p class="sub">When a trade uses up a quote, Polymarket sends a quote change and a trade report. The gap between their stamps shrank from ${fmt(months.august.median_lead_ms)} ms in August to ${fmt(months.fall.median_lead_ms)} ms in autumn. The files cannot say which stamp moved, or whether it moved equally for every message. Suppose it did, divide the ${fmt(moved)} ms between the two and restate autumn on August’s terms.</p>
       <div class="split spaced"><div>${plot("splitChart","Autumn response times on August terms for a chosen split of the stamp change","lanes")}
         ${legend([[green,"August, 50 ms hold"],[blue,"August, 250 ms hold"],[orange,"Autumn, restated"],["#8d8d99","Autumn, as stamped"]])}</div>

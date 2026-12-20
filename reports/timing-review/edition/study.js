@@ -145,7 +145,7 @@ function stress(){
   const limit=r=>r.breaks.adverse.no_positive_lower-5,gap=E.recorder.venue.missing,live=E.review.quoted,map=E["missing-map"];
   const three=[["main",E.bounds.main.lower.zero],["replication",E.bounds.replication.lower.zero],["autumn",gap.lower]];
   const worst=t=>signed(t[0],1)+" ("+signed(t[1],1)+" to "+signed(t[2],1)+")",autumnLeft=live.autumn.by_time_left;
-  view.innerHTML=intro("August and autumn · Clock errors and missing data","When does the signal disappear?","Shift the quote paths, keep the Bitcoin shocks and watch the estimate fall. August’s main sample keeps a clearly positive effect under any pattern of clock errors up to "+limit(E.stress.main.paired_stress)+" ms. Autumn keeps one up to "+limit(E.recorder.venue.timing)+" ms.",dl("stressCSV","Sweep CSV"))+`
+  view.innerHTML=intro("August and autumn · Clock errors and missing data","Clock-error sensitivity","With Bitcoin shocks fixed, shifting quote paths keeps August’s main effect clearly positive under any pattern of clock errors up to "+limit(E.stress.main.paired_stress)+" ms. Autumn keeps one up to "+limit(E.recorder.venue.timing)+" ms.",dl("stressCSV","Sweep CSV"))+`
    <div class="stack">
     <div class="split">
       <section class="panel"><h2 id="sTitle">Signed excess midpoint move</h2><p class="sub" id="sSubtitle"></p><div class="spaced" id="sKey"></div>
@@ -158,9 +158,9 @@ function stress(){
        <div id="sRange"></div><div id="sValue" aria-live="polite"></div><div id="sDecision"></div>
       </section>
     </div>
-    <div class="grid2"><section class="panel"><h2>Four ways to lose the result</h2><p class="sub">First limit, in 5 ms steps, that satisfies each rule.</p><div id="breaks"></div></section>
-    <section class="panel"><h2>Do a few large moves make the result?</h2><div id="attrition"></div>${range("remove","Discard the largest paired moves",0,50,1,10)}<div id="selection"></div></section></div>
-    <section class="panel"><div class="eyebrow">Missing outcomes</div><h2 style="margin-top:8px">What if every missing outcome went against us?</h2>
+    <div class="grid2"><section class="panel"><h2>Robustness thresholds</h2><p class="sub">First limit, in 5 ms steps, that satisfies each rule.</p><div id="breaks"></div></section>
+    <section class="panel"><h2>Largest-move attrition</h2><div id="attrition"></div>${range("remove","Discard the largest paired moves",0,50,1,10)}<div id="selection"></div></section></div>
+    <section class="panel"><div class="eyebrow">Missing outcomes</div><h2 style="margin-top:8px">Adverse missing outcomes</h2>
       <p class="sub">Count every unknown shock as a miss and every unknown control as a hit. Excess hits in percentage points, with 95% intervals.</p>
       ${table(["","Aug 14–21","Aug 8–13","Oct 17–Nov 8"],[
         ["All shocks",...three.map(([k])=>fmt(live[k].shocks))],
@@ -171,7 +171,7 @@ function stress(){
         ["Worst case, quoted just before",...three.map(([k])=>`<span class="good">${worst(live[k].at_0_ms.worst_pp)}</span>`)],
         ["Worst case, quoted 5 s before",...three.map(([k])=>`<span class="good">${worst(live[k].at_5000_ms.worst_pp)}</span>`)]])}
       <p class="note">Over all shocks, August stays above zero and autumn does not. But in ${percent(live.autumn.no_quote_before/live.autumn.unknown,0)} of autumn’s unknown cases there was no bid or no ask just before the shock, so no midpoint could follow. Asking for both looks only at the past and loses hardly any outcome. The result therefore describes moments with a two-sided quote. In autumn that covers ${percent(autumnLeft[2].quoted/autumnLeft[2].shocks,0)} of shocks with over two minutes left and ${percent(autumnLeft[0].quoted/autumnLeft[0].shocks,0)} in the last minute.</p></section>
-    <section class="panel"><div class="row"><div><div class="eyebrow">Autumn · all ${fmt(gap.shocks)} shocks</div><h2 style="margin-top:8px">How bad would the missing outcomes have to be?</h2></div>${dl("mapCSV","Map CSV")}</div>
+    <section class="panel"><div class="row"><div><div class="eyebrow">Autumn · all ${fmt(gap.shocks)} shocks</div><h2 style="margin-top:8px">Missing-outcome sensitivity</h2></div>${dl("mapCSV","Map CSV")}</div>
       <p class="sub">Across: ms added to every Polymarket stamp. Up: how badly the missing outcomes turn out. At 0% they behave like the observed ones with the same time left. At 100% all of them go against the result.</p>
       <div class="split spaced"><div>${plot("missMap","Autumn excess hit rate by quote shift and by how badly missing outcomes turn out","tall")}
         ${legend([[green,"95% band above zero"],["#73737c","Band includes zero"],[orange,"Band below zero"],["#f6f6f8","Estimate is zero"]])}</div>
@@ -179,7 +179,7 @@ function stress(){
         <div class="row"><span class="slidername">Resample whole</span>${segment("missUnit","Resampling block",[["hours","Hours"],["days","Days"]],"hours")}</div>
         <div id="missRead" aria-live="polite"></div></div></div>
       <p class="note spaced">Added after seeing the results. One band covers all ${fmt(map.offsets_ms.length*map.severity_pct.length)} settings, so it is slightly wider than the interval in the table. The percentage is an assumption about unseen outcomes and says nothing about how likely it is.</p></section>
-    <section class="panel"><div class="row"><div><div class="eyebrow">August · all detected shocks</div><h2 style="margin-top:8px">Add clock errors to the worst case</h2></div><div class="inline">${segment("boundPeriod","Sample for the missing-outcome bound",[["main","Aug 14–21"],["replication","Aug 8–13"]],"main")}${dl("boundsCSV","Bounds CSV")}</div></div>
+    <section class="panel"><div class="row"><div><div class="eyebrow">August · all detected shocks</div><h2 style="margin-top:8px">Joint missing-outcome and clock bounds</h2></div><div class="inline">${segment("boundPeriod","Sample for the missing-outcome bound",[["main","Aug 14–21"],["replication","Aug 8–13"]],"main")}${dl("boundsCSV","Bounds CSV")}</div></div>
     <div class="split spaced"><div>
       <p class="sub" id="boundText"></p>
       ${plot("boundPlot","Pessimistic completion of all missing tick outcomes versus time uncertainty, in percentage points")}
@@ -189,7 +189,7 @@ function stress(){
       <div id="boundRead" aria-live="polite"></div>
     </div></div>
     <div class="divider"></div><p class="note">This assigns every uncertain shock a miss and every uncertain or undrawn control a hit. A shifted, aligned tick counts if it occurs before any gap. Each source shock and its three control slots share the same shift. The lines are lower bounds on the excess hit rate under different clock assumptions. The orange band covers sampling uncertainty. A missing side may make a quote economically undefined, so these assignments are a stress test only.</p></section>
-    <section class="panel"><div class="row"><div><div class="eyebrow">Known ground truth</div><h2 style="margin-top:8px">Can the estimator recover a planted lead?</h2></div>${dl("simCSV","Simulation CSV")}</div><p class="sub">512 independent test paths per setting. Compare three estimators on the same asynchronous observations, then change just the delivery or measurement process.</p>
+    <section class="panel"><div class="row"><div><div class="eyebrow">Known ground truth</div><h2 style="margin-top:8px">Synthetic recovery</h2></div>${dl("simCSV","Simulation CSV")}</div><p class="sub">512 independent test paths per setting. Compare three estimators on the same asynchronous observations, then change just the delivery or measurement process.</p>
     <div class="split spaced"><div>
     <div class="toolbar">${segment("simMeasure","Recovery metric",[["within_25","Within 25 ms"],["positive","Calls BTC first"],["abstain","Abstains"]],"within_25")}</div>
     ${plot("simChart","Estimator recovery rate on simulated data, by error severity")}
@@ -199,7 +199,7 @@ function stress(){
     <div id="simRange"></div><div id="simRead"></div></div></div>
     <div class="divider"></div><h3>The same tape can tell two stories</h3><p class="sub">These controls use the asynchronous estimator. Detection tests whether any positive association survives a scan of 201 lags. Calling a direction also requires clearing the simultaneous-market buffer.</p>
     <div id="simNull"></div><p class="note">A 100 ms clock shift can reproduce a genuine 100 ms lead exactly. No estimator can distinguish the pair using those observations alone. A negative lag puts the second market first.</p></section>
-    <section class="panel"><h2>Test the calibration against the same failure mode</h2><div id="calibrator"></div></section>
+    <section class="panel"><h2>Calibration</h2><div id="calibrator"></div></section>
     ${fold("What are the controls, bands and limits?",`<p>Each signed contrast compares the Up midpoint at +250 ms with the quote strictly before the shock. Subtract the same move during [−500, −250] ms, then subtract the average of the source shock’s surviving same-contract placebo contrasts. Each matched set gets one vote. At each offset all legs of the set move together.</p><p>The unpaired alternatives compare all complete shocks with all complete controls. The tick hit counts a full directional tick reached at any point, even if it reversed. It uses the original tick size. For this comparison the pessimistic bound selects a minimum per shock and maximum per control, in 5 ms steps. The worst case per matched set and the continuous endpoint bound check every shift, including fractions of a millisecond.</p><p>Each full profile uses its own 2,000-draw UTC-hour bootstrap. Fixed, uniform and unfavorable shifts share one simultaneous 95% band family per outcome and sample. The separate continuous family has a different critical value. The global and hourly minima are descriptive. No common physical clock need realize the set-by-set minimum. The experimental ±0.5¢ and ±5 percentage point margins are illustrative.</p>`)}
     ${fold("What did the simulation assume?",`<p>Each synthetic tape spans 40.96 seconds in 5 ms steps. A common random walk with time-varying volatility and jumps is sampled independently. Price errors, rounding and a known shift enter before delivery. We score the central 36.96 seconds, scanning −500 to +500 ms. Every simulation uses arbitrary price units.</p><p>Detection requires a positive covariance peak above an estimator-specific threshold fitted on 999 independent null paths. Direction requires an absolute lag above the greater of 25 ms and the 95th percentile under a simultaneous control. The within-25-ms rate counts all trials, including misses. The intervals describe Monte Carlo uncertainty conditional on calibration. These examples do not estimate real-world delays.</p>`)}
    </div>`;
@@ -354,7 +354,7 @@ function research(){
   const coverage=E["recorder-book"].coverage,[rule30,rule60]=E.settlement.periods;
   const days=[...s.replication.checks.by_day,...s.main.checks.by_day,...v.matched.by_day];
   const [quietUp,quietDays]=["positive","days"].map(k=>Object.values(E.review.days).reduce((n,r)=>n+r.quiet[k],0));
-  view.innerHTML=intro("IE 421 · High-frequency trading technology","What survives clock ambiguity?","When Bitcoin jumps on Binance, Polymarket’s quotes tend to move the same way within a second. That link holds in August and again in autumn. How fast they follow, and sometimes which moved first, depends on whose clock you read.",'<a class="paper" href="signal-and-delay.pdf" target="_blank" rel="noopener">Read the paper</a>')+`
+  view.innerHTML=intro("IE 421 · High-frequency trading technology","Research results","Polymarket quotes move with Binance shocks within one second in August and autumn. Timing and event order depend on the clocks; the recordings cannot establish physical order.",'<a class="paper" href="signal-and-delay.pdf" target="_blank" rel="noopener">Read the paper</a>')+`
   <div class="stack">
     <section class="panel"><div class="row"><div><div class="eyebrow">Main result</div><h2 style="margin-top:8px">Quotes follow Bitcoin on all ${days.length} days</h2></div>${dl("downloadDaily","Daily CSV")}</div>
       <p class="sub">Average extra move within 250 ms of a shock, in cents. Each shock is compared with moments in the same contract that are at least five seconds from any shock.</p>
@@ -371,7 +371,7 @@ function research(){
       <p class="note">The band covers 41 clock shifts within ±100 ms at once. Subtract the move that ended 250 ms before the shock, then subtract the average of the shock’s own controls. “Still” means that Bitcoin moved less than 0.5 bp in 100 ms. Fewer sets remain then, and ${quietUp} of ${quietDays} days stay positive. A hit is a full price tick in Bitcoin’s direction. August 19–21 were volatile and supply most of the main sample.</p>
     </section>
     <div class="grid2">
-      <section class="panel"><h2>Two public records</h2>
+      <section class="panel"><h2>Data sources</h2>
         <div class="wraptable">${table(["","August 8–21","October 17 – November 8"],[
           ["Polymarket","PMData archive, every book change","One server’s recording, every change with its best prices"],
           ["Binance","Its own daily trade files","Logged by the same server"],
@@ -380,7 +380,7 @@ function research(){
           ["Cannot show","Which message anyone received first","Where the server was, or the effect of a rule change"],
           ["Shocks",fmt(E.baseline.main.n+E.baseline.replication.n),fmt(v.shocks)]])}</div>
       </section>
-      <section class="panel"><h2>Rules that changed along the way</h2>
+      <section class="panel"><h2>Rule changes</h2>
         <div class="wraptable">${table(["UTC date","Change"],[["Aug 7","Contracts settle on a 30-second average"],["Aug 14, 00:00","Contracts settle on a 60-second average"],["Aug 17, 11:00","Order hold cut from 250 to 50 ms"],["Sep 4, 14:00","Order hold raised to 150 ms"]])}</div>
         <div class="divider"></div><h3>The settlement rule shows up in the prices</h3>
         <p class="sub">How often Binance’s direction disagrees with the recorded winner.</p>
@@ -388,17 +388,17 @@ function research(){
         <p class="note">The window the rule names gives the fewest mismatches in both periods.</p>
       </section>
     </div>
-    <section class="panel"><h2>Which autumn hours are missing?</h2>
+    <section class="panel"><h2>Autumn coverage</h2>
       <p class="sub">The public files stop at 23:00 UTC on ${coverage.days_without_last_hour} of ${coverage.by_day.length} days. Another ${coverage.other_thin_hours} hours are nearly empty in at least one feed.</p>
       ${plot("coverage","Recorded hours by day for the autumn files","grid24")}
       ${legend([["#27463f","Both feeds recorded"],[orange,"Bitcoin nearly empty"],[blue,"Quotes nearly empty"],["#8d8d99","Both nearly empty"]])}
       <p class="note spaced">A missing hour removes shocks and controls together. ${fmt(v.outside_contract)} shocks without a recorded contract are dropped, and a quote more than two seconds old counts as unknown. Rebuilding the full order book of ${E["recorder-book"].contracts} contracts from the raw messages gives the same best prices in ${fmt(E["recorder-book"].agree)} of ${fmt(E["recorder-book"].states)} cases.</p>
     </section>
-    <section class="panel"><h2>How to read the replay</h2><div class="grid2 spaced">
+    <section class="panel"><h2>Replay method</h2><div class="grid2 spaced">
       <div class="prose"><h3>Depth and heatmap</h3><p>Time moves left to right. The white line is the two-sided midpoint. Each colored strip is one cent outward from the best bid or ask. The depth view spreads strips vertically and shades them by quantity, and its perspective exaggerates the distance from the best price. Use the heatmap for price coordinates and the table for exact sizes.</p><p>Hover, scrub or play to see recorded samples. The BTC line has its own scale. A missing side leaves the midpoint blank. These four illustrations were chosen after inspection.</p></div>
       <div class="prose"><h3>Event timing</h3><p>Event zoom reads every available book change near the shock. Move its slider to shift Polymarket’s timestamps and measure the last earlier quote and first aligned tick again. The recorded response may then fall before the shock. A shifted window can extend beyond the supplied data.</p></div>
     </div></section>
-    <section class="panel"><h2>Questions for a research review</h2>
+    <section class="panel"><h2>Research limitations</h2>
     <p class="sub">All 2,268 August settings are positive, and two of the four falsification checks fail in every sample. <a class="textlink" href="#checks">Inspect the controls</a></p><div class="spaced">
     ${fold("What would overturn the central claim?","A lower band at or below zero would withdraw support for a positive effect under that timing model. Failing to exclude zero is inconclusive on its own. A narrow band entirely within a small stated margin is stronger evidence that nothing is there.")}
     ${fold("Could a third feed be leading both venues?","Yes. Binance is an event marker here. Shared news, another exchange, different stamping points and network delay all remain plausible. Repeating August with futures trades checks the choice of marker. It cannot establish cause.")}

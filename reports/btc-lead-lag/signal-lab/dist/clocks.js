@@ -23,33 +23,33 @@ function clocks(){
   const both=(kind,other)=>[paired(august["0"][kind].change_minus_trade_stamp_ms.p50,100*august["0"][kind].change_stamped_first),paired(moved(0)[other].gap_ms[2],moved(0)[other].quote_first_pct)];
   const day=new Date(x.trade_stamp+"Z").toLocaleDateString("en-GB",{day:"numeric",month:"long",timeZone:"UTC"});
   const blockName=b=>new Date(b.day+"T00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"long",timeZone:"UTC"})+", "+String(b.hour).padStart(2,"0")+":00–"+String(b.hour+watch.rule.block_h).padStart(2,"0")+":00 UTC";
-  view.innerHTML=intro("One server · October 17 – November 8","Which market moved first?","A single recorder stamped both feeds with its own clock. The same two messages can come in one order on the venues’ stamps and in the other order on arrival. Nothing in the file can say which order is true.",dl("pairCSV","Pairs CSV"))+`
+  view.innerHTML=intro("One server · October 17 – November 8","Clock audit","One recorder timestamped both feeds. Venue timestamps and arrival order can disagree; neither establishes the physical event order.",dl("pairCSV","Pairs CSV"))+`
   <div class="stack read">
     <div class="split">
       <section class="panel"><div class="eyebrow">${day} · ${x.trade_stamp.slice(11,19)} UTC · One recorded pair</div>
-        <h2 style="margin-top:8px">The same timestamps allow opposite orders</h2>
+        <h2 style="margin-top:8px">Two admissible event orders</h2>
         <p class="sub">The quote was stamped ${fmt(quoteSent)} ms after the trade and arrived ${fmt(-x.arrival_gap_ms)} ms before it.</p>
         ${plot("twoHistories","When each message was stamped and when it arrived, for a chosen clock error","lanes")}
         ${legend([[orange,"Binance trade"],[blue,"Polymarket quote"]])}
         <p class="note spaced">Filled dots show when each message was stamped and rings when it reached the server, in ms on Polymarket’s clock. The rings never move. Only the assumed error in Binance’s clock does.</p></section>
-      <section class="panel"><h2>Change one assumption</h2>
+      <section class="panel"><h2>Clock offset</h2>
         ${range("slow","Binance’s clock runs slow by",-50,150,1,0)}
         <div class="presets" id="slowPresets">${[[0,"Clocks agree"],[quoteSent,quoteSent+" ms · Tie"],[30,"30 ms slow"]].map(([v,n])=>`<button type="button" data-ms="${v}" aria-pressed="false">${n}</button>`).join("")}</div>
         <div id="slowRead" aria-live="polite"></div></section>
     </div>
     <div class="split">
-      <section class="panel"><div class="eyebrow">${fmt(p.pairs)} trade and quote pairs</div><h2 style="margin-top:8px">One pair in five changes order on arrival</h2>
+      <section class="panel"><div class="eyebrow">${fmt(p.pairs)} trade and quote pairs</div><h2 style="margin-top:8px">Arrival-order reversals</h2>
         <p class="sub">Each dot is a Bitcoin shock and the first matching quote within a second. Across: quote stamp minus trade stamp. Up: quote arrival minus trade arrival. Both in ms.</p>
         ${plot("pairPlot","Gap between the same two messages on venue stamps and on arrival","deep")}
         ${legend([[blue,"Trade arrives first"],[orange,"Quote arrives first"],["#f6f6f8","Assumed clock error, from the slider above"]])}
         <p class="note spaced">The ${fmt(p.same_ms)} pairs that arrive in the same millisecond count as trade first. ${fmt(hidden)} pairs have an arrival gap below ${signed(lowest,0)} or above ${fmt(longest)} ms and fall outside this chart. Every count includes them.</p></section>
-      <section class="panel"><h2>Why the order flips</h2>
+      <section class="panel"><h2>Arrival latency by venue</h2>
         ${kpis([["Quote arrives first",percent(p.quote_first[0]/100)],["Median gap, stamps",ms(p.stamp_gap_ms[2])],["Median gap, arrivals",ms(p.arrival_gap_ms[2])]])}
         <p class="note">The fastest quotes reached this server ${fast.quotes.map(v=>fmt(v)).join(" to ")} ms after their stamps and the fastest Binance trades ${fast.bitcoin.map(v=>fmt(v)).join(" to ")} ms after theirs. Both gaps mix delivery with clock error. A quote that follows a trade by less than about 100 ms usually overtakes it.</p>
         ${table(["Gap in venue stamps","Pairs","Quote arrives first"],p.by_gap.map(r=>[r.to_ms<1000?r.from_ms+"–"+r.to_ms+" ms":r.from_ms+" ms or more",fmt(r.pairs),fmt(r.quote_first_pct,1)+"%"]))}
         <p class="note">The share of pairs where the quote arrives first has a 95% interval of ${fmt(p.quote_first[1],1)}% to ${fmt(p.quote_first[2],1)}%. Timed from the first trade that completed the move, not the last one the detector saw, it is ${fmt(early.quote_first[0],1)}% (${fmt(early.quote_first[1],1)}% to ${fmt(early.quote_first[2],1)}%). Both readings are right about their own question. Stamps describe the venues, up to the clock error. Arrivals describe what a program on this server could have known.</p></section>
     </div>
-    <section class="panel"><div class="eyebrow">What a stamp marks</div><h2 style="margin-top:8px">Two stamps of one trade moved closer</h2>
+    <section class="panel"><div class="eyebrow">What a stamp marks</div><h2 style="margin-top:8px">Trade–quote stamp gap</h2>
       <p class="sub">When a trade uses up a quote, Polymarket sends a quote change and a trade report. This is how much later the report is stamped.</p>
       <div class="split spaced"><div>${plot("stampGap","Trade report stamp minus quote change stamp, matches per 100 trade reports")}
         ${legend([[blue,"August"],[orange,"October–November"]])}
@@ -64,7 +64,7 @@ function clocks(){
       ${table(["Median gap, ms · quote stamped first","August, four days","Autumn, "+autumn.contracts+" contracts"],[["Nearest match",...both("nearest","nearest")],["One-to-one matches only",...both("mutual","one_to_one")],["Control: reports moved ±5 s",["-5","5"].map(k=>signed(-august[k].nearest.change_minus_trade_stamp_ms.p50,0)).join(" and "),[-5,5].map(k=>signed(-moved(k).nearest.gap_ms[2],0)).join(" and ")]])}
       <p class="note">No shared ID links the two messages, so these pairs are likely and not proven.</p>
     </section>
-    <section class="panel"><div class="eyebrow">A clock alarm</div><h2 style="margin-top:8px">It catches steps and misses constant errors</h2>
+    <section class="panel"><div class="eyebrow">A clock alarm</div><h2 style="margin-top:8px">Clock-step detection</h2>
       <p class="sub">Each minute, take the fastest deliveries of each feed: arrival minus stamp, first percentile. Warn if the gap between the feeds moves more than ${watch.rule.threshold_ms} ms from its first ${watch.rule.baseline_min} minutes, ${watch.rule.streak_min} minutes in a row. Pick a recorded block and add a made-up delay to its minute values. The table below delays every single arrival instead.</p>
       <div class="split spaced"><div>${plot("alarmChart","Change in the gap between the two feeds by minute, with the warning limits")}
         <div id="alarmKey"></div></div>

@@ -4,7 +4,7 @@ function forecasts(){
   const f=E["recorder-forecast"],xs=f.shifts_ms,zero=xs.indexOf(0),names={squared:"Squared error",absolute:"Absolute error"};
   const at=ms=>f.squared.gain_pct[xs.indexOf(ms)][0];
   const days=f.scored_days,range_=days[0].slice(5).replace("10-","October ")+" to "+days.at(-1).slice(5).replace("11-0","November ");
-  view.innerHTML=intro("One server · Arrival times only","What is faster Bitcoin news worth?","Forecast how Polymarket’s midpoint will change over the next 250 ms, first from past quotes and then with past Binance trades added. The trades help with large moves, and their value halves if they arrive about 150 ms later.",dl("forecastCSV","Forecast CSV"))+`
+  view.innerHTML=intro("One server · Arrival times only","Feed-delay forecasts","250 ms midpoint forecasts: quotes only vs. quotes and past Binance trades. Trades help with large moves; their value halves with about 150 ms additional arrival delay.",dl("forecastCSV","Forecast CSV"))+`
   <div class="stack read">
     <div class="split">
       <section class="panel"><div class="row"><h2 id="gainTitle"></h2>${segment("loss","Error measure",Object.entries(names),"squared")}</div>
@@ -15,14 +15,14 @@ function forecasts(){
         <div id="gainRead" aria-live="polite"></div><div id="gainNote"></div></section>
     </div>
     <div class="grid2">
-      <section class="panel"><h2>The answer depends on the error you care about</h2>
+      <section class="panel"><h2>Forecast loss comparison</h2>
         ${table(["Average error","Squared, ¢²","Absolute, ¢"],[["Predict no change","no_change"],["Past quotes","quotes"]].map(([n,k])=>[n,fmt(f.squared.mean_loss[k],3),fmt(f.absolute.mean_loss[k],3)]).concat([["Quotes and Binance trades",fmt(f.squared.mean_loss.with_bitcoin[zero],3),fmt(f.absolute.mean_loss.with_bitcoin[zero],3)],["Days Binance helps",f.squared.days_better+" of "+days.length,f.absolute.days_better+" of "+days.length]]))}
         <p class="note">${percent(f.unchanged_share,0)} of quarter-second changes are exactly zero. Squared error rewards catching the rare large moves. Absolute error punishes every small wrong guess, so predicting no change beats both models. Choose the error that matches the cost of being wrong before choosing a model.</p></section>
       <section class="panel"><h2 id="dayTitle"></h2><p class="sub">Percent less error than quotes alone, with the feed as recorded.</p>
         ${plot("gainDays","Forecast gain on each scored day, in percent","days")}
         <p class="note">Each day is scored by a model trained on all earlier days.</p></section>
     </div>
-    <section class="panel"><h2>What this does and does not show</h2><div class="grid2 spaced">
+    <section class="panel"><h2>Interpretation and limits</h2><div class="grid2 spaced">
       <div class="prose"><h3>It needs no venue clock</h3><p>Every input and every target uses the server’s own arrival times. An error in either venue’s clock cannot change the result. The question is also narrower: what could a program on this server have predicted?</p></div>
       <div class="prose"><h3>It is not a trading result</h3><p>No orders, fees, queues or fills are included. The server’s location is not published, so the delays of another server would differ. A 100 ms faster Binance feed would have cut squared error by ${fmt(at(-100),1)}% where this one cut it by ${fmt(at(0),1)}%.</p></div></div></section>
     ${fold("How was future information kept out?",`<p>At each decision time, every input is a message that had already arrived. The model sees quote changes over the past ${f.lags_ms.join(", ")} ms, spread, quote age, activity, price and time left. The second model adds Binance returns over the same spans, on their own and multiplied by 4p(1 − p). That factor is largest when the price p is near 50¢, where a Bitcoin move changes the odds most.</p><p>The ridge regression and its penalty of ${f.penalty} were fixed in advance. Training starts on October 17, scoring on October 24, and each model sees earlier days only. There are ${fmt(f.forecasts)} scored forecasts from ${range_}, or ${percent(f.forecasts/f.grid,0)} of all quarter-seconds. The rest lack a fresh two-sided quote for the second before or the quarter-second after.</p><p>To make the feed slower, every Binance arrival is moved later and the model is trained again. Negative delays show what a faster feed would have added. This server did not have one. Intervals redraw whole days with the fitted models held fixed.</p>`)}

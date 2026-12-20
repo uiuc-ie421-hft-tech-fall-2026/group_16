@@ -2,7 +2,7 @@
 const E = window.EVIDENCE;
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const markets = E.depth.markets;
-const green="#1fb885", orange="#e8622f", blue="#5b9bff", dim="#9b9ba8", white="#f6f6f8";
+const green="#76c4b2", orange="#d78356", blue="#92b4d6", dim="#b3b3b9", white="#efeff0";
 const fmt=(v,n=0)=>v==null||!Number.isFinite(+v)?"—":(+v).toLocaleString("en-US",{minimumFractionDigits:n,maximumFractionDigits:n});
 const signed=(v,n=2)=>v==null?"—":(v<0?"−":v>0?"+":"")+fmt(Math.abs(v),n);
 const percent=(v,n=1)=>v==null?"—":fmt(100*v,n)+"%";
@@ -12,7 +12,7 @@ const clock=(t,ms=true)=>new Date(Math.round(t)).toISOString().slice(11,ms?23:19
 const marketDate=m=>new Date(m.start_ms).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"});
 const interval=m=>clock(m.start_ms,false).slice(0,5)+"–"+clock(m.start_ms+m.duration_ms,false).slice(0,5)+" UTC";
 const bounds=(v,a,b)=>Math.min(b,Math.max(a,v));
-const listLabel=m=>"Polymarket · BTC 5m · "+m.label;
+const listLabel=m=>"BTC 5m · "+m.label;
 const numColor=(n,zero=false)=>n>0?"good":n<0?"warm":zero?"good":"neutral";
 const svg=(d,extra="")=>`<svg viewBox="0 0 24 24" aria-hidden="true" ${extra}><path d="${d}"/></svg>`;
 const legend=items=>`<div class="legend">${items.map(([color,label])=>`<span><i style="--color:${color}"></i>${label}</span>`).join("")}</div>`;
@@ -37,7 +37,7 @@ function bindSeg(id,fn){
 const table=(head,rows)=>`<div class="tablewrap" tabindex="0"><table><thead><tr>${head.map(h=>`<th scope="col">${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(v=>`<td>${v}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 const kpis=arr=>`<dl class="kpi">${arr.map(([k,v,cl=""])=>`<div><dt>${k}</dt><dd class="${cl}">${v}</dd></div>`).join("")}</dl>`;
 const fold=(title,desc)=>`<details class="fold"><summary>${title}</summary><div class="prose">${desc}</div></details>`;
-const intro=(tag,title,desc,action="")=>`<div class="heading"><div class="copy"><div class="eyebrow">${tag}</div><h1>${title}</h1><p>${desc}</p></div>${action?`<div class="actions">${action}</div>`:""}</div>`;
+const intro=(tag,title,desc,action="")=>`<div class="heading"><div class="copy"><h1>${title}</h1><div class="eyebrow">${tag}</div><p>${desc}</p></div>${action?`<div class="actions">${action}</div>`:""}</div>`;
 const plot=(id,label,extra="")=>`<div class="plot ${extra}"><canvas id="${id}" role="img" aria-label="${label}"></canvas></div>`;
 const dl=(id,label)=>`<button class="tool" id="${id}">${svg("M12 3v12m-4-4 4 4 4-4M4 15v5h16v-5")}${label}</button>`;
 function saveFile(name,data,type="text/csv"){
@@ -64,7 +64,7 @@ function setup(el,maxDpr=2){
   c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
   return {c,w,h,dpr};
 }
-const font=(size=13,weight=400,mono=false)=>`${weight} ${size}px ${mono?'Menlo, "Liberation Mono", monospace':'-apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif'}`;
+const font=(size=13,weight=400,mono=false)=>`${weight} ${size}px ${mono?'Menlo, "Liberation Mono", monospace':'"Helvetica Neue", Arial, sans-serif'}`;
 function textAt(c,str,x,y,color=dim,align="left",size=13,weight=400,mono=false){
   c.font=font(size,weight,mono);c.textAlign=align;c.textBaseline="middle";c.fillStyle=color;c.fillText(str,x,y)
 }
@@ -85,7 +85,7 @@ function ribbon(c,points,color,width=1,dashes=[]){
 function sticker(c,x,y,str,fg=white,align="left",size=13){
   c.save();c.font=font(size,550);let w=c.measureText(str).width+22, h=size+14;
   let left=bounds(align==="right"?x-w:align==="center"?x-w/2:x,4,c.canvas.clientWidth-w-4);
-  c.beginPath();c.roundRect(left,y-h/2,w,h,7);c.fillStyle="#09090bf5";c.fill();c.lineWidth=1;c.strokeStyle="#3d3d42";c.stroke();
+  c.beginPath();c.roundRect(left,y-h/2,w,h,2);c.fillStyle="#1b1b1df5";c.fill();c.lineWidth=1;c.strokeStyle="#454549";c.stroke();
   textAt(c,str,left+11,y+.5,fg,"left",size,550);c.restore();return [left,left+w]
 }
 const pages={replay:"Replay",delay:"Delay change",clocks:"Clock audit",stress:"Noise tests",checks:"Controls",forecasts:"Forecasts",research:"Research"};
